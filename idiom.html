@@ -75,6 +75,12 @@
     </div>
   </div>
 
+  <button id="listBtn" class="w-full max-w-xl mb-3 bg-white rounded-3xl shadow-md border-4 border-sky-200 px-4 py-3 text-left flex items-center gap-3">
+    <span class="text-3xl">📋</span>
+    <span class="flex-1"><span class="block font-extrabold text-sky-600 text-lg">成語總表</span><span id="listSum" class="block text-sm font-bold text-slate-500"></span></span>
+    <span class="text-sky-400 font-extrabold text-2xl">›</span>
+  </button>
+
   <div id="areas" class="w-full max-w-xl flex flex-col gap-3"></div>
 
   <div class="w-full max-w-xl grid grid-cols-2 gap-3 mt-3">
@@ -189,6 +195,18 @@
     <button id="menuBtn" class="bg-white border-2 border-indigo-200 text-indigo-600 font-extrabold rounded-2xl px-6 py-3 text-xl">回森林</button>
   </div>
 </section>
+
+<!-- ── 成語總表 ── -->
+<div id="list" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
+  <div class="bg-white rounded-3xl p-4 w-full max-w-xl max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-1">
+      <p class="text-2xl font-extrabold text-sky-600">📋 成語總表</p>
+      <button id="listClose" class="text-2xl px-2">✕</button>
+    </div>
+    <p class="text-xs text-slate-400 font-bold mb-3">點一下成語就能看認識卡。練習時連續答對 2 次，就算「已經熟悉」。</p>
+    <div id="listBody" class="flex flex-col gap-4"></div>
+  </div>
+</div>
 
 <!-- ── 圖鑑 ── -->
 <div id="dex" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
@@ -307,7 +325,45 @@
     $('startReview').onclick = () => begin({ kind: 'review', label: '👻 幽幽古堡', words: () => weighted([...starred].filter(w => IDIOMS[w]), 8) });
     $('startFinal').onclick = () => begin({ kind: 'final', label: '🐉 總複習', words: () => weighted(ALLW, 12) });
     $('autoRead').checked = autoRead;
+    listSummary();
     renderWorld();
+  }
+
+  // ── 成語總表：已經熟悉（連續答對 2 次）／學習中（看過或練過但還不熟）／待學習（還沒看過，或還在製作中）──
+  const ALL_BOOK = AREAS.flatMap(a => a.words.map(w => ({ w, a })));
+  function stage(w) {
+    if (!IDIOMS[w]) return 'todo';
+    const lv = level(w);
+    if (lv === 'green') return 'known';
+    return lv !== 'new' || seen.has(w) ? 'learning' : 'todo';
+  }
+  const LV_NOTE = { red: '最近答錯', yellow: '還不穩', new: '看過卡片，還沒練' };
+  const SEC_STYLE = {
+    known: { title: '🌟 已經熟悉', color: 'text-emerald-600', empty: '還沒有喔！練習時連續答對 2 次，就會出現在這裡。' },
+    learning: { title: '📚 學習中', color: 'text-amber-600', empty: '目前沒有學習中的成語。' },
+    todo: { title: '🌱 待學習', color: 'text-slate-500', empty: '全部都學過了，太厲害了！' },
+  };
+  function itemHtml(key, w, a) {
+    const ok = !!IDIOMS[w], lv = ok ? level(w) : 'new';
+    const note = key === 'learning' ? LV_NOTE[lv] : key === 'todo' ? (ok ? '還沒看卡片' : '🚧 製作中') : '';
+    const box = key === 'known' ? 'border-emerald-200 bg-emerald-50' : key === 'learning' ? (lv === 'red' ? 'border-rose-200 bg-rose-50' : 'border-amber-200 bg-amber-50') : 'border-slate-200 bg-slate-50';
+    return `<button ${ok ? `data-go="${w}"` : 'disabled'} class="text-left rounded-2xl border-2 px-3 py-1.5 ${box} ${ok ? '' : 'opacity-60'}">
+      <span class="block font-extrabold text-lg text-slate-700">${starred.has(w) ? '⭐' : ''}${w}</span>
+      <span class="block text-[11px] font-bold text-slate-400">${a.name}${note ? '・' + note : ''}</span></button>`;
+  }
+  function renderList() {
+    const groups = { known: [], learning: [], todo: [] };
+    ALL_BOOK.forEach(x => groups[stage(x.w)].push(x));
+    $('listBody').innerHTML = Object.keys(groups).map(key => {
+      const g = groups[key], s = SEC_STYLE[key];
+      return `<div><p class="font-extrabold ${s.color} text-lg">${s.title} <span class="text-sm text-slate-400">${g.length} 個</span></p>`
+        + (g.length ? `<div class="grid grid-cols-2 gap-2 mt-1">${g.map(({ w, a }) => itemHtml(key, w, a)).join('')}</div>` : `<p class="text-sm text-slate-400 font-bold mt-1">${s.empty}</p>`) + '</div>';
+    }).join('');
+  }
+  function listSummary() {
+    const n = { known: 0, learning: 0, todo: 0 };
+    ALL_BOOK.forEach(x => n[stage(x.w)]++);
+    $('listSum').textContent = `已經熟悉 ${n.known}・學習中 ${n.learning}・待學習 ${n.todo}（共 ${ALL_BOOK.length} 個）`;
   }
 
   // ── 認識卡 ──
@@ -580,6 +636,16 @@
   $('againBtn').onclick = () => begin(lastStart);
   $('menuBtn').onclick = () => { renderHome(); show('home'); };
   $('quitBtn').onclick = () => { window.speechSynthesis?.cancel(); renderHome(); show('home'); };
+  $('listBtn').onclick = () => { renderList(); $('list').classList.remove('hidden'); };
+  $('listClose').onclick = () => $('list').classList.add('hidden');
+  $('list').onclick = (e) => {
+    if (e.target.id === 'list') return $('list').classList.add('hidden');
+    const b = e.target.closest('[data-go]');
+    if (!b) return;
+    const a = areaOf(b.dataset.go);
+    $('list').classList.add('hidden');
+    openLearn(a, a.words.indexOf(b.dataset.go));
+  };
   $('autoRead').onchange = (e) => { autoRead = e.target.checked; save('kev-idiom-read', autoRead); };
   wireWorld(renderHome);
 
