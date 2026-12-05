@@ -1,4 +1,4 @@
-/* monsters.css — spell.html 與 math.html 共用：畫面切換、怪獸動畫、特效、彩帶 */
+/* monsters.css — spell.html、math.html、idiom.html 共用：畫面切換、怪獸動畫、特效、彩帶 */
 html, body { overflow-x: hidden; max-width: 100%; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { user-select: none; -webkit-user-select: none; }
 .screen { display: none; }

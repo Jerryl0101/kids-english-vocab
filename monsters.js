@@ -1,4 +1,4 @@
-// monsters.js — 拼字闖關（spell.html）和乘法道館（math.html）共用的怪獸世界：
+// monsters.js — 拼字闖關（spell.html）、乘法道館（math.html）、成語森林（idiom.html）共用的怪獸世界：
 // 圖鑑、夥伴、經驗值／進化、蛋、連續天數都存在同一組 localStorage key，兩邊玩都會累積。
 // 頁面需要有：#event 進化／孵化視窗、#dexGrid 圖鑑、首頁夥伴卡（#hPartner…）與蛋卡（#hEgg…），見 renderWorld()。
 

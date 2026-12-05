@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>成語森林 - 國小二年級</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
+<meta name="theme-color" content="#818cf8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="成語森林" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="monsters.css" />
+<style>
+  /* 直式注音：國字右邊疊注音符號（Chrome 不支援 ruby inter-character，跟 vocab.html 一樣手排） */
+  .zi { display: inline-flex; align-items: center; margin: 0 .16em 0 .04em; vertical-align: middle; }
+  .hanzi { line-height: 1; }
+  .zyb { position: relative; display: inline-flex; margin-left: .12em; font-size: .36em; color: #6366f1; font-weight: 600; user-select: none; }
+  .zyl { display: flex; flex-direction: column; line-height: 1.1; }
+  .tone { position: absolute; right: -.75em; bottom: .05em; font-size: .9em; line-height: 1; }
+  .tdot { position: absolute; left: .1em; top: -.9em; font-size: .9em; line-height: 1; }
+  .idm { color: #be185d; background: #fce7f3; border-radius: .4rem; padding: .1em .15em; font-weight: 800; white-space: nowrap; }
+  .blank { display: inline-block; min-width: 4.6em; border-bottom: 4px solid #f472b6; background: #fdf2f8; border-radius: .4rem; text-align: center; color: #f472b6; font-weight: 800; }
+  .prompt { font-size: 1.3rem; line-height: 2.3rem; }
+  .opt { width: 100%; text-align: left; background: #fff; border: 3px solid #c7d2fe; border-radius: 1.1rem; padding: .7rem 1rem; font-size: 1.15rem; font-weight: 700;
+         box-shadow: 0 4px 0 #a5b4fc; transition: transform .1s; color: #334155; }
+  .opt:active { transform: translateY(3px); box-shadow: 0 1px 0 #a5b4fc; }
+  .opt.idiom { text-align: center; font-size: 1.7rem; padding: .5rem; }
+  .opt.ok { background: #dcfce7; border-color: #22c55e; box-shadow: 0 4px 0 #16a34a; color: #14532d; }
+  .opt.bad { background: #fee2e2; border-color: #fca5a5; box-shadow: none; color: #b91c1c; opacity: .75; }
+  .opt.gone { opacity: .25; box-shadow: none; }
+  .chip { display: inline-block; border-radius: .6rem; padding: .1rem .45rem; font-size: .8rem; font-weight: 800; margin: .12rem; }
+  .lv-new { background: #f1f5f9; color: #94a3b8; }
+  .lv-red { background: #fecaca; color: #991b1b; }
+  .lv-yellow { background: #fde68a; color: #92400e; }
+  .lv-green { background: #86efac; color: #14532d; }
+  .abtn { border-radius: 1rem; padding: .55rem .2rem; font-weight: 800; font-size: 1rem; border: 2px solid; }
+  .abtn:disabled { opacity: .4; }
+  .passage { font-size: 1.15rem; line-height: 2.2rem; }
+  .big .zi { margin: 0 .2em; }
+  .big .zyb { font-size: .3em; }
+  .prompt .zyb, .passage .zyb, #lEx .zyb { font-size: .48em; }
+  .prompt .tone, .passage .tone, #lEx .tone { right: -.6em; }
+</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-50 via-yellow-50 to-pink-100 font-sans text-slate-700">
+<div id="confetti"></div>
+
+<!-- ── 選單 ── -->
+<section id="home" class="screen on flex-col items-center px-4 py-6 min-h-screen">
+  <div class="w-full max-w-xl flex items-center justify-between mb-4">
+    <a href="index.html" class="text-indigo-500 font-bold text-lg">← 主頁</a>
+    <button id="dexBtn" class="bg-white rounded-full px-4 py-2 shadow font-bold text-indigo-600 border-2 border-indigo-200">📖 怪獸圖鑑 <span id="dexCount"></span></button>
+  </div>
+  <h1 class="text-3xl sm:text-4xl font-extrabold text-emerald-600 text-center">🌳 怪獸訓練家・成語森林</h1>
+  <p class="text-slate-500 mt-2 mb-5 text-center">先看認識卡，再打倒怪獸！讀懂句子裡的成語，閱讀測驗就不怕了 📖</p>
+
+  <div class="w-full max-w-xl grid grid-cols-2 gap-3 mb-4">
+    <div class="bg-white rounded-3xl shadow-md border-4 border-emerald-200 p-3 text-center flex flex-col items-center">
+      <p class="text-sm font-bold text-emerald-600">🤝 我的夥伴</p>
+      <div id="hPartner" class="flex justify-center"></div>
+      <p id="hPName" class="font-extrabold text-slate-700 leading-tight"></p>
+      <div class="w-full h-3 bg-slate-100 rounded-full mt-1 overflow-hidden border border-emerald-300"><div id="hXp" class="h-full bg-emerald-400" style="width:0"></div></div>
+      <p id="hXpText" class="text-xs text-slate-400 font-bold mt-0.5"></p>
+      <button id="pickPartner" class="mt-2 text-sm font-extrabold text-emerald-600 bg-emerald-50 border-2 border-emerald-200 rounded-xl px-3 py-1">換夥伴</button>
+    </div>
+    <div class="bg-white rounded-3xl shadow-md border-4 border-amber-200 p-3 text-center flex flex-col items-center">
+      <p class="text-sm font-bold text-amber-600">🥚 神秘的蛋</p>
+      <div id="hEgg" class="flex justify-center"></div>
+      <p id="hEggDots" class="text-xl tracking-widest"></p>
+      <p id="hEggText" class="text-xs text-slate-500 font-bold mt-1"></p>
+      <p id="hStreak" class="text-xs text-orange-500 font-extrabold mt-1"></p>
+    </div>
+  </div>
+
+  <div id="areas" class="w-full max-w-xl flex flex-col gap-3"></div>
+
+  <div class="w-full max-w-xl grid grid-cols-2 gap-3 mt-3">
+    <div id="castle" class="bg-white rounded-3xl shadow-md border-4 border-violet-200 p-3 text-center"></div>
+    <div id="final" class="bg-white rounded-3xl shadow-md border-4 border-teal-200 p-3 text-center"></div>
+  </div>
+
+  <div class="w-full max-w-xl mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-slate-500 font-bold">
+    <label class="flex items-center gap-2"><input id="autoRead" type="checkbox" class="w-5 h-5"> 🔊 自動唸題目</label>
+    <span class="flex items-center gap-1 text-xs"><span class="chip lv-green">會用了</span><span class="chip lv-yellow">還不穩</span><span class="chip lv-red">最近答錯</span><span class="chip lv-new">還沒練</span></span>
+  </div>
+</section>
+
+<!-- ── 認識卡 ── -->
+<section id="learn" class="screen flex-col items-center px-4 py-4 min-h-screen">
+  <div class="w-full max-w-xl flex items-center justify-between">
+    <button id="learnBack" class="text-indigo-500 font-bold text-lg px-2 py-1">← 回森林</button>
+    <span id="learnArea" class="font-extrabold text-emerald-600"></span>
+    <span id="learnNo" class="font-bold text-slate-400"></span>
+  </div>
+  <div class="w-full max-w-xl bg-white rounded-3xl shadow-md border-4 border-emerald-200 p-5 mt-3">
+    <div class="flex items-center justify-center gap-3">
+      <div id="lWord" class="big whitespace-nowrap text-[2.6rem] leading-none sm:text-6xl font-extrabold text-slate-700"></div>
+      <button id="lSay" class="text-3xl bg-emerald-50 border-2 border-emerald-200 rounded-full w-14 h-14 shrink-0">🔊</button>
+    </div>
+    <p id="lTag" class="text-center text-sm font-bold mt-1"></p>
+    <div class="mt-4 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+      <p class="text-sm font-extrabold text-amber-600">💡 意思</p>
+      <p id="lMean" class="text-lg font-bold mt-1"></p>
+    </div>
+    <div id="lStory" class="mt-3 bg-violet-50 border-2 border-violet-200 rounded-2xl p-3"></div>
+    <div class="mt-3">
+      <p class="text-sm font-extrabold text-indigo-500">✏️ 例句（點一下聽聽看）</p>
+      <div id="lEx" class="flex flex-col gap-2 mt-1"></div>
+    </div>
+    <button id="lStar" class="mt-4 w-full rounded-2xl py-2 font-extrabold border-2"></button>
+  </div>
+  <div class="w-full max-w-xl flex gap-3 mt-4">
+    <button id="lPrev" class="flex-1 bg-white border-2 border-emerald-200 text-emerald-600 font-extrabold rounded-2xl py-3 text-xl">← 上一個</button>
+    <button id="lNext" class="flex-1 bg-emerald-500 text-white font-extrabold rounded-2xl py-3 text-xl shadow-[0_5px_0_#047857]">下一個 →</button>
+  </div>
+  <p id="lDots" class="mt-3 text-xl tracking-widest"></p>
+</section>
+
+<!-- ── 戰鬥 ── -->
+<section id="battle" class="screen flex-col items-center px-3 py-3 min-h-screen">
+  <div class="w-full max-w-2xl flex items-center justify-between">
+    <button id="quitBtn" class="text-indigo-500 font-bold text-lg px-2 py-1">← 離開</button>
+    <span id="progress" class="font-bold text-slate-500"></span>
+    <span id="mistakes" class="font-bold text-slate-400"></span>
+  </div>
+
+  <div class="w-full max-w-2xl flex items-end justify-center gap-2 sm:gap-4">
+    <div id="pBox" class="relative text-center">
+      <div id="partner"></div>
+      <div id="pfx" class="absolute inset-0 pointer-events-none"></div>
+      <p id="pName" class="text-xs font-extrabold text-emerald-600 bg-emerald-50 rounded-full px-2"></p>
+    </div>
+    <div class="relative text-center">
+      <div id="monster" class="bob"></div>
+      <div id="fx" class="absolute inset-0 pointer-events-none"></div>
+      <p id="mName" class="font-extrabold text-slate-600 -mt-1 text-sm sm:text-base"></p>
+    </div>
+    <div class="mb-6">
+      <div id="mSay" class="bg-white border-2 border-slate-600 rounded-2xl px-3 py-1 text-sm font-bold max-w-[8.5rem] sm:max-w-[11rem]"></div>
+      <div class="w-28 sm:w-40 h-4 bg-slate-200 rounded-full mt-3 overflow-hidden border-2 border-slate-600"><div id="hp" class="hp h-full bg-rose-400" style="width:100%"></div></div>
+      <p id="hpText" class="text-xs text-slate-500 mt-1 font-bold"></p>
+    </div>
+  </div>
+
+  <div id="passageBox" class="hidden w-full max-w-xl bg-amber-50 rounded-3xl border-4 border-amber-200 px-4 py-3 mt-2">
+    <div class="flex items-center justify-between">
+      <p class="font-extrabold text-amber-600">📜 閱讀短文</p>
+      <button id="passageSay" class="text-xl bg-white border-2 border-amber-200 rounded-full w-10 h-10">🔊</button>
+    </div>
+    <div id="passage" class="passage mt-1"></div>
+  </div>
+
+  <div class="w-full max-w-xl bg-white rounded-3xl shadow-md border-4 border-indigo-200 px-4 py-3 mt-2">
+    <div class="flex items-center justify-between">
+      <span id="qType" class="text-sm font-extrabold text-indigo-500 bg-indigo-50 rounded-full px-3 py-0.5"></span>
+      <button id="qSay" class="text-xl bg-indigo-50 border-2 border-indigo-200 rounded-full w-10 h-10">🔊</button>
+    </div>
+    <div id="qText" class="prompt mt-2"></div>
+    <p id="qAsk" class="mt-2 text-lg font-extrabold text-indigo-600"></p>
+  </div>
+
+  <div id="opts" class="w-full max-w-xl flex flex-col gap-3 mt-3"></div>
+  <div id="feedback" class="hidden w-full max-w-xl mt-3 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-lg font-bold"></div>
+  <div class="w-full max-w-xl flex gap-3 mt-3">
+    <button id="hintBtn" class="flex-1 bg-amber-100 border-2 border-amber-300 text-amber-700 font-extrabold rounded-2xl px-4 py-3 text-lg">💡 刪掉一個</button>
+    <button id="nextBtn" class="hidden flex-1 bg-indigo-500 text-white font-extrabold rounded-2xl px-4 py-3 text-lg shadow-[0_5px_0_#4338ca]">繼續 →</button>
+  </div>
+</section>
+
+<!-- ── 結果 ── -->
+<section id="result" class="screen flex-col items-center justify-center px-4 py-6 min-h-screen text-center">
+  <p id="rTitle" class="text-2xl font-extrabold text-indigo-600"></p>
+  <div id="rMonster" class="catch my-2"></div>
+  <p id="rName" class="text-3xl font-extrabold text-slate-700"></p>
+  <div class="w-64 mt-2">
+    <div class="h-4 bg-slate-100 rounded-full overflow-hidden border-2 border-emerald-300"><div id="rXp" class="xpbar h-full bg-emerald-400" style="width:0"></div></div>
+    <p id="rXpText" class="text-emerald-600 font-extrabold mt-1"></p>
+  </div>
+  <p id="rStars" class="text-5xl mt-2 tracking-widest"></p>
+  <p id="rMsg" class="text-slate-500 mt-1 font-bold"></p>
+  <p id="rBadge" class="mt-1 font-extrabold text-rose-500"></p>
+  <p id="rEgg" class="mt-1 font-extrabold text-amber-600"></p>
+  <div id="rMissed" class="mt-3 max-w-md w-full"></div>
+  <div class="flex gap-3 mt-6">
+    <button id="againBtn" class="bg-indigo-500 text-white font-extrabold rounded-2xl px-6 py-3 text-xl shadow-[0_5px_0_#4338ca]">再玩一次</button>
+    <button id="menuBtn" class="bg-white border-2 border-indigo-200 text-indigo-600 font-extrabold rounded-2xl px-6 py-3 text-xl">回森林</button>
+  </div>
+</section>
+
+<!-- ── 圖鑑 ── -->
+<div id="dex" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-5 w-full max-w-xl max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-3">
+      <p class="text-2xl font-extrabold text-indigo-600">📖 怪獸圖鑑</p>
+      <button id="dexClose" class="text-2xl px-2">✕</button>
+    </div>
+    <div id="dexGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
+    <p class="text-sm text-slate-400 mt-3 text-center">點一下已收服的怪獸，就能選牠當夥伴！<br>夥伴 Lv.5 和 Lv.10 會進化；每天完成一關（拼字、乘法、成語都可以）幫蛋保暖，3 天就孵出新怪獸。</p>
+  </div>
+</div>
+
+<!-- ── 進化／孵化 ── -->
+<div id="event" class="hidden fixed inset-0 z-50 bg-indigo-950 flex flex-col items-center justify-center text-center p-4">
+  <p id="evTitle" class="text-3xl font-extrabold text-white"></p>
+  <div id="evArt" class="my-4"></div>
+  <p id="evText" class="text-2xl font-extrabold text-yellow-200 min-h-[2rem]"></p>
+  <button id="evOk" class="invisible mt-6 bg-yellow-300 text-indigo-800 font-extrabold rounded-2xl px-8 py-3 text-xl shadow-[0_5px_0_#ca8a04]">太棒了！</button>
+</div>
+
+<script src="monsters.js"></script>
+<script src="idioms.js"></script>
+<script>
+  // ── 資料與紀錄 ──
+  const READY = AREAS.filter(a => a.words.every(w => IDIOMS[w]));      // 成語都寫好了才開放
+  const ALLW = READY.flatMap(a => a.words);
+  const areaOf = (w) => AREAS.find(a => a.words.includes(w));
+  const stats = load('kev-idiom', {});                  // 成語 → { hist: 最近 6 次第一次作答 O 答對 / S 用提示 / X 答錯 }
+  const seen = new Set(load('kev-idiom-seen', []));     // 看過認識卡的成語
+  const starred = new Set(load('kev-idiom-star', []));  // ⭐ 要複習的成語（答錯自動加入）
+  const areaSt = load('kev-idiom-area', {});            // 區域 id → { cleared, badge }
+  let autoRead = load('kev-idiom-read', false);
+  const saveStar = () => save('kev-idiom-star', [...starred]);
+  const aSt = (id) => areaSt[id] || (areaSt[id] = {});
+  function level(w) {
+    const h = (stats[w] || {}).hist || '';
+    if (!h) return 'new';
+    if (h.endsWith('X') || (h.slice(-4).match(/X/g) || []).length >= 2) return 'red';
+    if (h.endsWith('OO')) return 'green';
+    return 'yellow';
+  }
+  function record(w, out) {
+    const s = stats[w] || (stats[w] = { hist: '' });
+    s.hist = (s.hist + out).slice(-6);
+    save('kev-idiom', stats);
+    if (level(w) === 'green' && starred.has(w)) { starred.delete(w); saveStar(); }   // 連續答對兩次就從複習清單拿掉
+  }
+  const WEIGHT = { new: 3, red: 6, yellow: 4, green: 1 };
+  const wt = (w) => WEIGHT[level(w)] * (starred.has(w) ? 2 : 1);
+  const weighted = (pool, n) => pool.map(w => ({ w, k: Math.random() ** (1 / wt(w)) })).sort((x, y) => y.k - x.k).slice(0, n).map(x => x.w);
+
+  // ── 注音、句子 ──
+  const TONES = 'ˊˇˋ';
+  function zy(w) {
+    const parts = IDIOMS[w] ? IDIOMS[w].zy.split(/\s+/) : [];
+    return [...w].map((ch, i) => {
+      let p = parts[i] || '', dot = '', tone = '';
+      if (p.startsWith('˙')) { dot = '˙'; p = p.slice(1); } else if (TONES.includes(p.slice(-1))) { tone = p.slice(-1); p = p.slice(0, -1); }
+      return `<span class="zi"><span class="hanzi">${ch}</span><span class="zyb">${dot ? `<span class="tdot">˙</span>` : ''}${tone ? `<span class="tone">${tone}</span>` : ''}<span class="zyl">${[...p].map(s => `<span>${s}</span>`).join('')}</span></span></span>`;
+    }).join('');
+  }
+  const idm = (w) => `<span class="idm">${zy(w)}</span>`;
+  const fill = (s, w, blank) => s.replace('{}', blank ? '<span class="blank">？</span>' : idm(w));
+  const plain = (s, w, blank) => s.replace('{}', blank ? '空格' : w);
+  // 短文：{成語} 標成粉紅色並加注音
+  const markPassage = (t) => t.replace(/\{(.+?)\}/g, (_, w) => idm(w));
+  const plainPassage = (t) => t.replace(/[{}]/g, '');
+
+  let zhVoice = null;
+  const loadVoices = () => { const v = window.speechSynthesis ? speechSynthesis.getVoices() : []; zhVoice = v.find(x => x.lang === 'zh-TW') || v.find(x => /^zh/.test(x.lang)) || null; };
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function say(text) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-TW'; u.rate = 0.85;
+    if (zhVoice) u.voice = zhVoice;
+    speechSynthesis.speak(u);
+  }
+
+  // ── 選單 ──
+  function renderHome() {
+    $('areas').innerHTML = AREAS.map(a => {
+      const ready = READY.includes(a), st = areaSt[a.id] || {}, m = MONSTERS[a.mi];
+      if (!ready) return `<div class="bg-white/60 rounded-3xl border-4 border-dashed border-slate-200 p-3 flex items-center gap-3">
+        <div class="silhouette shrink-0">${monsterSvg(m, 56)}</div>
+        <div><p class="font-extrabold text-slate-400">${a.name}</p><p class="text-xs text-slate-400 font-bold">🚧 製作中・${a.src}</p></div></div>`;
+      const nSeen = a.words.filter(w => seen.has(w)).length, canPlay = nSeen === a.words.length;
+      const green = a.words.filter(w => level(w) === 'green').length;
+      return `<div class="bg-white rounded-3xl shadow-md border-4 ${st.badge ? 'border-amber-300' : 'border-emerald-200'} p-3">
+        <div class="flex items-center gap-3">
+          <div class="shrink-0">${monsterSvg(m, 64)}</div>
+          <div class="flex-1 min-w-0">
+            <p class="font-extrabold text-lg text-slate-700">${st.badge ? '🏅 ' : ''}${a.name} <span class="text-sm text-slate-400">守護者：${m.name}</span></p>
+            <p class="text-xs text-slate-400 font-bold">${a.src}・會用 ${green}/${a.words.length}</p>
+            <div class="mt-1 leading-tight">${a.words.map(w => `<span class="chip lv-${level(w)}">${starred.has(w) ? '⭐' : ''}${w}</span>`).join('')}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-2">
+          <button class="abtn border-emerald-300 bg-emerald-50 text-emerald-700" data-learn="${a.id}">📖 認識卡 ${nSeen}/${a.words.length}</button>
+          <button class="abtn border-indigo-300 bg-indigo-50 text-indigo-700" data-play="${a.id}" ${canPlay ? '' : 'disabled'}>⚔️ 練習</button>
+          <button class="abtn border-rose-300 bg-rose-50 text-rose-600" data-boss="${a.id}" ${st.cleared ? '' : 'disabled'}>👑 頭目戰</button>
+        </div>
+        ${canPlay ? (st.cleared ? '' : '<p class="text-xs text-slate-400 font-bold mt-1 text-center">過一次「練習」，就能挑戰頭目！</p>') : '<p class="text-xs text-slate-400 font-bold mt-1 text-center">先把認識卡全部看過一次，就能開始練習</p>'}
+      </div>`;
+    }).join('');
+    const nStar = [...starred].filter(w => IDIOMS[w]).length;
+    $('castle').innerHTML = `<div class="flex justify-center">${monsterSvg(MONSTERS[7], 56)}</div><p class="font-extrabold text-violet-600">幽幽古堡</p>
+      <p class="text-xs text-slate-400 font-bold">只出 ⭐ 的成語</p>
+      <button id="startReview" class="abtn w-full mt-2 border-violet-300 bg-violet-50 text-violet-700" ${nStar ? '' : 'disabled'}>👻 複習 ${nStar ? `(${nStar})` : ''}</button>`;
+    const allBadge = AREAS.every(a => (areaSt[a.id] || {}).badge);
+    $('final').innerHTML = `<div class="flex justify-center ${allBadge ? '' : 'silhouette'}">${monsterSvg(MONSTERS[9], 56)}</div><p class="font-extrabold text-teal-600">閃閃龍之谷</p>
+      <p class="text-xs text-slate-400 font-bold">${allBadge ? '全部成語大會考！' : '集滿 8 個徽章就開放'}</p>
+      <button id="startFinal" class="abtn w-full mt-2 border-teal-300 bg-teal-50 text-teal-700" ${allBadge ? '' : 'disabled'}>🐉 總複習</button>`;
+    $('startReview').onclick = () => begin({ kind: 'review', label: '👻 幽幽古堡', words: () => weighted([...starred].filter(w => IDIOMS[w]), 8) });
+    $('startFinal').onclick = () => begin({ kind: 'final', label: '🐉 總複習', words: () => weighted(ALLW, 12) });
+    $('autoRead').checked = autoRead;
+    renderWorld();
+  }
+
+  // ── 認識卡 ──
+  let L = null;
+  function openLearn(area, i = 0) { L = { area, i }; show('learn'); renderCard(); }
+  function renderCard() {
+    const { area, i } = L, w = area.words[i], d = IDIOMS[w];
+    seen.add(w); save('kev-idiom-seen', [...seen]);
+    $('learnArea').textContent = `${area.name}`;
+    $('learnNo').textContent = `${i + 1} / ${area.words.length}`;
+    $('lWord').innerHTML = zy(w);
+    $('lTag').innerHTML = d.story ? '<span class="text-violet-500">📜 有故事的成語</span>' : '<span class="text-slate-400">形容事情的成語</span>';
+    $('lMean').textContent = d.mean;
+    $('lStory').classList.toggle('hidden', !d.story);
+    $('lStory').innerHTML = d.story ? `<div class="flex items-center justify-between"><p class="text-sm font-extrabold text-violet-600">📜 成語故事</p><button class="text-lg" data-say="${d.story}">🔊</button></div><p class="text-base leading-8 mt-1">${d.story}</p>` : '';
+    $('lEx').innerHTML = d.ex.map(s => `<button class="text-left bg-indigo-50 rounded-2xl px-3 py-2 prompt" style="font-size:1.1rem;line-height:2.1rem" data-say="${plain(s, w)}">${fill(s, w)}</button>`).join('');
+    const st = starred.has(w);
+    $('lStar').className = `mt-4 w-full rounded-2xl py-2 font-extrabold border-2 ${st ? 'bg-amber-50 border-amber-300 text-amber-600' : 'bg-white border-slate-200 text-slate-400'}`;
+    $('lStar').textContent = st ? '⭐ 已加入複習（再點一次取消）' : '☆ 加入複習';
+    $('lPrev').disabled = i === 0;
+    $('lPrev').classList.toggle('opacity-40', i === 0);
+    $('lNext').textContent = i === area.words.length - 1 ? '看完了！去練習 ⚔️' : '下一個 →';
+    $('lDots').innerHTML = area.words.map((_, k) => k === i ? '🟢' : '⚪').join('');
+    if (autoRead) say(w);
+  }
+
+  // ── 出題 ──
+  // 錯誤選項：先找同一區的，不夠再從所有開放的成語找；near 裡的（意思太像）不能當錯誤選項
+  function others(w, n) {
+    const near = new Set([w, ...(IDIOMS[w].near || [])]);
+    const ok = (x) => !near.has(x) && !(IDIOMS[x].near || []).includes(w);
+    const same = shuffle(areaOf(w).words.filter(ok)), rest = shuffle(ALLW.filter(x => ok(x) && !same.includes(x)));
+    return [...same, ...rest].slice(0, n);
+  }
+  const TYPE_NAME = { mean: '🤔 選意思', pick: '🎯 選成語', judge: '✅ 用對了嗎？', story: '📜 聽故事猜成語', read: '📖 閱讀測驗' };
+  function chooseType(w, avoid) {
+    const d = IDIOMS[w], lv = level(w);
+    let types = lv === 'new' ? ['mean'] : ['mean', 'pick', 'pick', 'judge'];
+    if (d.story) types.push('story', 'story');
+    if (!d.bad) types = types.filter(t => t !== 'judge');
+    const t2 = types.filter(t => t !== avoid);
+    return pick(t2.length ? t2 : types);
+  }
+  function makeQ(w, type) {
+    const d = IDIOMS[w];
+    if (type === 'mean') {
+      const s = pick(d.ex);
+      return { w, type, html: fill(s, w), ask: `句子裡的「${w}」是什麼意思？`, tts: `${plain(s, w)}。句子裡的${w}，是什麼意思？`,
+        opts: shuffle([{ t: d.mean, ok: true }, ...others(w, 2).map(x => ({ t: IDIOMS[x].mean }))]) };
+    }
+    if (type === 'pick') {
+      const s = pick(d.ex);
+      return { w, type, html: fill(s, w, true), ask: '空格裡要填哪一個成語？', tts: `${plain(s, w, true)}。空格裡要填哪一個成語？`, after: fill(s, w),
+        opts: shuffle([{ w, ok: true }, ...others(w, 2).map(x => ({ w: x }))]) };
+    }
+    if (type === 'judge') {
+      const good = Math.random() < 0.5, s = good ? pick(d.ex) : d.bad;
+      return { w, type, html: fill(s, w), ask: '這句話裡的成語，用對了嗎？', tts: `${plain(s, w)}。這句話裡的成語，用對了嗎？`, judge: true,
+        why: good ? '' : `「${w}」的意思是：${d.mean}句子說的不是這個意思，所以用錯了。`,
+        opts: [{ t: '⭕ 用對了', ok: good }, { t: '❌ 用錯了', ok: !good }] };
+    }
+    if (type === 'story') {
+      return { w, type, html: `<p class="text-lg leading-9">${d.story}</p>`, ask: '這是哪一個成語的故事？', tts: `${d.story}。這是哪一個成語的故事？`,
+        opts: shuffle([{ w, ok: true }, ...others(w, 2).map(x => ({ w: x }))]) };
+    }
+  }
+  // 頭目戰的閱讀題
+  const makeRead = (q) => ({ w: null, type: 'read', html: '', ask: q.q, tts: q.q, opts: shuffle([{ t: q.a, ok: true }, ...q.o.map(t => ({ t }))]) });
+
+  // ── 戰鬥 ──
+  let G = null, lastStart = null;
+  function begin(s) { lastStart = s; startRound(s); }
+
+  function buildQueue(s) {
+    if (s.kind === 'boss') {
+      const a = s.area, reads = (a.boss ? a.boss.qs : []).map(makeRead);
+      const extra = weighted(a.words, a.boss ? 3 : 8).map(w => makeQ(w, chooseType(w)));
+      return [...reads, ...shuffle(extra)];
+    }
+    let words = s.words();
+    if (s.kind === 'practice' && words.length < 8) words = [...words, ...weighted(s.area.words, 8 - words.length)];
+    const last = {};
+    return words.map(w => { const t = chooseType(w, last[w]); last[w] = t; return makeQ(w, t); });
+  }
+
+  function startRound(s) {
+    let opp = pickOpponent();
+    if (s.kind === 'boss' && partner !== null && s.area.mi !== partner) opp = { mi: s.area.mi, starter: false };
+    const { mi, starter } = opp, narrow = innerWidth < 480, queue = buildQueue(s);
+    G = { ...s, queue, total: queue.length, done: 0, mistakes: 0, missed: new Set(), mi, starter, xp: 0,
+          size: narrow ? 84 : 120, mopts: starter ? {} : { wild: true } };
+    $('monster').innerHTML = monsterSvg(MONSTERS[mi], G.size, 'happy', 1, G.mopts);
+    const name = starter ? MONSTERS[mi].name : s.kind === 'boss' ? `守護者${MONSTERS[mi].name}` : `野生的${MONSTERS[mi].name}`;
+    $('mName').textContent = name;
+    $('mSay').textContent = starter ? `我是${MONSTERS[mi].name}！打倒我，我就當你的夥伴！` : s.kind === 'boss' ? '讀懂這篇短文，才能打倒我！' : `${name}出現了！`;
+    $('pBox').classList.toggle('hidden', partner === null);
+    if (partner !== null) {
+      $('partner').innerHTML = mon(partner, narrow ? 56 : 84, 'happy', { grow: false });
+      $('pName').textContent = `${pname(partner)} Lv.${lvOf(pets[partner] || 0).lv}`;
+    }
+    const pas = s.kind === 'boss' && s.area.boss;
+    $('passageBox').classList.toggle('hidden', !pas);
+    if (pas) $('passage').innerHTML = markPassage(s.area.boss.text);
+    show('battle');
+    nextQ();
+  }
+
+  function nextQ() {
+    if (!G.queue.length) return finish();
+    const q = G.queue[0];
+    G.cur = { ...q, first: !q.again, wrong: false, hinted: false, done: false, lvBefore: q.w ? level(q.w) : 'new' };
+    $('passageBox').classList.toggle('hidden', !(q.type === 'read' && G.area && G.area.boss));
+    $('qType').textContent = (q.again ? '🔁 再一次・' : '') + TYPE_NAME[q.type];
+    $('qText').innerHTML = q.html;
+    $('qText').classList.toggle('hidden', !q.html);
+    $('qAsk').textContent = q.ask;
+    $('opts').innerHTML = q.opts.map((o, i) => `<button class="opt ${o.w ? 'idiom' : ''}" data-i="${i}">${o.w ? zy(o.w) : o.t}</button>`).join('');
+    $('opts').className = `w-full max-w-xl mt-3 ${q.judge ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-3'}`;
+    $('feedback').classList.add('hidden');
+    $('nextBtn').classList.add('hidden');
+    $('hintBtn').classList.toggle('hidden', !!q.judge);
+    $('hintBtn').disabled = false; $('hintBtn').classList.remove('opacity-40');
+    updateBars();
+    if (autoRead) say(q.tts);
+  }
+
+  function updateBars() {
+    const left = G.total - G.done;
+    $('hp').style.width = `${(left / G.total) * 100}%`;
+    $('hpText').textContent = `HP ${left} / ${G.total}`;
+    $('progress').textContent = G.label;
+    $('mistakes').textContent = G.mistakes ? `✗ ${G.mistakes}` : '';
+  }
+
+  function choose(i) {
+    const c = G.cur;
+    if (!c || c.done) return;
+    const o = c.opts[i], btn = $('opts').children[i];
+    if (btn.disabled) return;
+    if (o.ok) return win(btn);
+    sfx.wrong();
+    btn.classList.add('bad'); btn.disabled = true;
+    G.mistakes++;
+    if (!c.wrong && c.w) {
+      G.missed.add(c.w);
+      if (c.first) record(c.w, 'X');
+      starred.add(c.w); saveStar();
+    }
+    c.wrong = true;
+    $('monster').classList.remove('bob'); $('monster').classList.add('giggle');
+    $('mSay').textContent = pick(['嘿嘿，不對喔！', '再讀一次句子～', '差一點點！', '你打不到我！']);
+    setTimeout(() => { $('monster').classList.remove('giggle'); $('monster').classList.add('bob'); }, 1000);
+    updateBars();
+    if (c.judge) {   // 只有兩個選項，錯了就直接告訴答案
+      const right = [...$('opts').children].find((_, k) => c.opts[k].ok);
+      setTimeout(() => win(right), 700);
+    }
+  }
+
+  function hint() {
+    const c = G.cur;
+    if (!c || c.done || c.judge) return;
+    const btns = [...$('opts').children].filter((b, k) => !c.opts[k].ok && !b.disabled);
+    if (btns.length <= 1 && c.hinted) return;
+    const b = pick(btns);
+    if (b) { b.disabled = true; b.classList.add('gone'); }
+    if (!c.hinted) { c.hinted = true; if (c.first && !c.wrong && c.w) record(c.w, 'S'); }
+    $('hintBtn').disabled = true; $('hintBtn').classList.add('opacity-40');
+    sfx.tap();
+  }
+
+  function explain(c) {
+    if (c.type === 'read') return `<p>✅ ${c.opts.find(o => o.ok).t}</p>`;
+    const d = IDIOMS[c.w];
+    const head = `<div class="flex items-center gap-2"><span class="idm text-2xl">${zy(c.w)}</span><button class="text-xl" data-say="${c.w}。${d.mean}">🔊</button></div>`;
+    return head + `<p class="mt-1">${d.mean}</p>` + (c.why ? `<p class="mt-1 text-rose-600">${c.why}</p>` : '') + (c.after ? `<p class="prompt mt-1 text-slate-600" style="font-size:1.05rem;line-height:2rem">${c.after}</p>` : '');
+  }
+
+  function win(btn) {
+    const c = G.cur;
+    c.done = true;
+    btn.classList.add('ok');
+    [...$('opts').children].forEach(b => b.disabled = true);
+    $('hintBtn').classList.add('hidden');
+    if (c.first && !c.wrong && !c.hinted && c.w) record(c.w, 'O');
+    // EXP：第一次就答對 10（本來不熟或 ⭐ 的成語 15），用提示 5，答錯後才答對 3
+    const gain = c.wrong ? 3 : c.hinted ? 5 : (['red', 'yellow'].includes(c.lvBefore) || (c.w && starred.has(c.w))) ? 15 : 10;
+    G.xp += gain;
+    G.queue.shift();
+    if (c.wrong && c.w && c.first) G.queue.push({ ...makeQ(c.w, chooseType(c.w, c.type)), again: true });   // 答錯的成語，最後換個題型再考一次
+    if (partner !== null) {
+      const p = $('partner');
+      p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop');
+      $('pfx').insertAdjacentHTML('beforeend', `<span class="xpf">+${gain} EXP</span>`);
+      setTimeout(() => { $('pfx').innerHTML = ''; }, 1000);
+    }
+    if (c.first) {
+      G.done++;
+      const fx = $('fx');
+      fx.insertAdjacentHTML('beforeend', '<span class="zap">⚡</span><span class="dmg">-1</span>');
+      setTimeout(() => { sfx.hit(); $('monster').innerHTML = monsterSvg(MONSTERS[G.mi], G.size, 'ouch', 1, G.mopts); $('monster').classList.add('hit'); }, 300);
+      setTimeout(() => { fx.innerHTML = ''; $('monster').classList.remove('hit'); $('monster').innerHTML = monsterSvg(MONSTERS[G.mi], G.size, 'happy', 1, G.mopts); }, 950);
+      $('mSay').textContent = c.wrong ? '記住了嗎？' : pick(['哎呀！', '好痛！', '你好厲害！', '嗚嗚…', '讀得好仔細！']);
+    } else {
+      sfx.tap();
+      $('mSay').textContent = '這次答對了！';
+    }
+    setTimeout(updateBars, 350);
+    $('feedback').innerHTML = explain(c);
+    $('feedback').className = `w-full max-w-xl mt-3 rounded-2xl p-3 text-lg font-bold border-2 ${c.wrong ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'}`;
+    $('nextBtn').classList.remove('hidden');
+    $('nextBtn').textContent = G.queue.length ? '下一題 →' : '看結果 🎉';
+  }
+
+  function finish() {
+    sfx.win();
+    const m = MONSTERS[G.mi];
+    $('rTitle').textContent = G.starter ? `🎉 收服了${m.name}！牠是你的第一個夥伴！` : G.kind === 'boss' ? `🎉 打倒了守護者${m.name}！` : `🎉 打倒了野生的${m.name}！`;
+    const stars = G.mistakes === 0 ? 3 : G.mistakes <= 2 ? 2 : 1;
+    G.xp += stars === 3 ? 30 : stars === 2 ? 15 : 0;
+    let badgeMsg = '';
+    if (G.kind === 'practice') { aSt(G.area.id).cleared = true; }
+    if (G.kind === 'boss') {
+      const st = aSt(G.area.id);
+      if (G.mistakes <= 1) {
+        if (!st.badge) { st.badge = true; G.xp += 50; badgeMsg = `🏅 拿到「${G.area.name}」的守護者徽章！EXP +50`; }
+        else badgeMsg = '🏅 徽章守住了！';
+      } else if (!st.badge) badgeMsg = '徽章條件：頭目戰最多錯 1 題，再挑戰一次！';
+    }
+    save('kev-idiom-area', areaSt);
+    $('rBadge').textContent = badgeMsg;
+    const res = grantRound(G.mi, G.starter, G.xp);
+    $('rEgg').textContent = res.eggMsg;
+    showXpResult(res, G.xp);
+    $('rStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('rMsg').textContent = stars === 3 ? '全部答對，太厲害了！' : stars === 2 ? '很棒！只錯一點點！' : '完成了！答錯的成語會放進幽幽古堡，多複習幾次～';
+    const list = [...G.missed];
+    $('rMissed').innerHTML = list.length ? `<p class="text-sm text-slate-400 font-bold mb-1">要多複習的成語（點一下聽聽看）：</p><div class="flex flex-col gap-2 text-left">${list.map(w =>
+      `<button class="bg-white border-2 border-rose-200 rounded-2xl px-3 py-2" data-say="${w}。${IDIOMS[w].mean}"><span class="idm text-xl">${zy(w)}</span><span class="block text-sm text-slate-500 font-bold mt-1">${IDIOMS[w].mean}</span></button>`).join('')}</div>` : '';
+    show('result');
+    confetti();
+    if (res.events.length) setTimeout(() => playEvents(res.events), 1400);
+  }
+
+  // ── events ──
+  const areaById = (id) => AREAS.find(a => a.id === +id);
+  $('areas').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.learn) openLearn(areaById(b.dataset.learn));
+    if (b.dataset.play) { const a = areaById(b.dataset.play); begin({ kind: 'practice', area: a, label: `⚔️ ${a.name}`, words: () => weighted(a.words, 8) }); }
+    if (b.dataset.boss) { const a = areaById(b.dataset.boss); begin({ kind: 'boss', area: a, label: `👑 ${a.name}頭目戰` }); }
+  };
+  $('learnBack').onclick = () => { window.speechSynthesis?.cancel(); renderHome(); show('home'); };
+  $('lPrev').onclick = () => { if (L.i > 0) { L.i--; renderCard(); } };
+  $('lNext').onclick = () => {
+    if (L.i < L.area.words.length - 1) { L.i++; renderCard(); return; }
+    const a = L.area;
+    begin({ kind: 'practice', area: a, label: `⚔️ ${a.name}`, words: () => weighted(a.words, 8) });
+  };
+  $('lStar').onclick = () => { const w = L.area.words[L.i]; starred.has(w) ? starred.delete(w) : starred.add(w); saveStar(); renderCard(); };
+  $('lWord').onclick = () => say(L.area.words[L.i]);
+  $('lSay').onclick = () => { const w = L.area.words[L.i]; say(`${w}。${IDIOMS[w].mean}`); };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-say]'); if (b) say(b.dataset.say); });
+  $('opts').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) choose(+b.dataset.i); };
+  $('hintBtn').onclick = hint;
+  $('nextBtn').onclick = () => { window.speechSynthesis?.cancel(); nextQ(); };
+  $('qSay').onclick = () => G && G.cur && say(G.cur.tts);
+  $('passageSay').onclick = () => G && G.area && G.area.boss && say(plainPassage(G.area.boss.text));
+  $('againBtn').onclick = () => begin(lastStart);
+  $('menuBtn').onclick = () => { renderHome(); show('home'); };
+  $('quitBtn').onclick = () => { window.speechSynthesis?.cancel(); renderHome(); show('home'); };
+  $('autoRead').onchange = (e) => { autoRead = e.target.checked; save('kev-idiom-read', autoRead); };
+  wireWorld(renderHome);
+
+  renderHome();
+</script>
+</body>
+</html>
