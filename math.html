@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>乘法道館 - 國小二年級</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
+<meta name="theme-color" content="#818cf8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="乘法道館" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="monsters.css" />
+<style>
+  .key { height: 4rem; border-radius: 1rem; background: linear-gradient(#fff, #e0e7ff); border: 3px solid #818cf8; box-shadow: 0 4px 0 #6366f1;
+         font-size: 2rem; font-weight: 800; color: #3730a3; transition: transform .1s; }
+  .key:active { transform: translateY(3px); box-shadow: 0 1px 0 #6366f1; }
+  .key.ok { background: linear-gradient(#bbf7d0, #4ade80); border-color: #16a34a; box-shadow: 0 4px 0 #15803d; color: #14532d; }
+  .key.del { font-size: 1.6rem; color: #64748b; border-color: #cbd5e1; box-shadow: 0 4px 0 #94a3b8; background: #fff; }
+  .ans { min-width: 6.5rem; border-bottom: 5px solid #a5b4fc; border-radius: 8px; background: #eef2ff; color: #3730a3; }
+  .ans.ok { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+  .ans.bad { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+  .energy { transition-property: width; transition-timing-function: linear; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin: 1px; }
+  @keyframes crit { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -60px) scale(1.3); opacity: 0; } }
+  .crit { position: absolute; left: 50%; top: -10px; font-weight: 900; font-size: 1.4rem; color: #f59e0b; white-space: nowrap; animation: crit 1s forwards; pointer-events: none; -webkit-text-stroke: 1px #92400e; }
+  .gym { transition: transform .1s; }
+  .gym:active { transform: scale(.95); }
+  .mapc { width: 100%; max-width: 2.8rem; margin: 0 auto; height: 2.4rem; border-radius: .5rem; font-weight: 800; font-size: .95rem; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .lv-new { background: #f1f5f9; color: #94a3b8; }
+  .lv-red { background: #fecaca; color: #991b1b; }
+  .lv-yellow { background: #fde68a; color: #92400e; }
+  .lv-green { background: #86efac; color: #14532d; }
+  @media (max-width: 420px) { .key { height: 3.4rem; font-size: 1.7rem; } .mapc { height: 2.1rem; font-size: .78rem; } }
+</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-100 via-yellow-50 to-pink-100 font-sans text-slate-700">
+<div id="confetti"></div>
+
+<!-- ── 選單 ── -->
+<section id="home" class="screen on flex-col items-center px-4 py-6 min-h-screen">
+  <div class="w-full max-w-xl flex items-center justify-between mb-4">
+    <a href="index.html" class="text-indigo-500 font-bold text-lg">← 主頁</a>
+    <button id="dexBtn" class="bg-white rounded-full px-4 py-2 shadow font-bold text-indigo-600 border-2 border-indigo-200">📖 怪獸圖鑑 <span id="dexCount"></span></button>
+  </div>
+  <h1 class="text-3xl sm:text-4xl font-extrabold text-indigo-600 text-center">🏯 怪獸訓練家・乘法道館</h1>
+  <p class="text-slate-500 mt-2 mb-5 text-center">不要從 ×1 開始背！看到題目就說出答案，夥伴就會使出會心一擊⚡</p>
+
+  <div class="w-full max-w-xl grid grid-cols-2 gap-3 mb-4">
+    <div class="bg-white rounded-3xl shadow-md border-4 border-emerald-200 p-3 text-center flex flex-col items-center">
+      <p class="text-sm font-bold text-emerald-600">🤝 我的夥伴</p>
+      <div id="hPartner" class="flex justify-center"></div>
+      <p id="hPName" class="font-extrabold text-slate-700 leading-tight"></p>
+      <div class="w-full h-3 bg-slate-100 rounded-full mt-1 overflow-hidden border border-emerald-300"><div id="hXp" class="h-full bg-emerald-400" style="width:0"></div></div>
+      <p id="hXpText" class="text-xs text-slate-400 font-bold mt-0.5"></p>
+      <button id="pickPartner" class="mt-2 text-sm font-extrabold text-emerald-600 bg-emerald-50 border-2 border-emerald-200 rounded-xl px-3 py-1">換夥伴</button>
+    </div>
+    <div class="bg-white rounded-3xl shadow-md border-4 border-amber-200 p-3 text-center flex flex-col items-center">
+      <p class="text-sm font-bold text-amber-600">🥚 神秘的蛋</p>
+      <div id="hEgg" class="flex justify-center"></div>
+      <p id="hEggDots" class="text-xl tracking-widest"></p>
+      <p id="hEggText" class="text-xs text-slate-500 font-bold mt-1"></p>
+      <p id="hStreak" class="text-xs text-orange-500 font-extrabold mt-1"></p>
+    </div>
+  </div>
+
+  <div class="w-full max-w-xl bg-white rounded-3xl shadow-md border-4 border-indigo-200 p-5 text-center">
+    <p class="text-slate-500 font-bold">🎲 和學校一樣，2～9 的乘法隨機出題</p>
+    <p id="fastSummary" class="text-lg text-slate-600 mt-1 font-bold"></p>
+    <button id="startRandom" class="mt-4 w-full bg-indigo-500 hover:bg-indigo-600 text-white text-2xl font-extrabold rounded-2xl py-4 shadow-[0_5px_0_#4338ca] active:translate-y-1 active:shadow-none">隨機挑戰！</button>
+    <button id="startWeak" class="mt-3 w-full bg-white text-amber-600 text-lg font-extrabold rounded-2xl py-3 border-2 border-amber-300">🔥 弱點特訓 <span id="weakCount"></span></button>
+  </div>
+
+  <div class="w-full max-w-xl bg-white rounded-3xl shadow-md border-4 border-rose-200 p-4 mt-4">
+    <p class="text-center font-extrabold text-rose-500 text-lg">🏯 九九道館</p>
+    <p class="text-center text-xs text-slate-400 font-bold mb-3">同一段的題目打亂出。全部答對、至少 7 題秒答，就拿到徽章 🏅</p>
+    <div id="gyms" class="grid grid-cols-4 gap-2"></div>
+  </div>
+
+  <div class="w-full max-w-xl mt-4 grid grid-cols-2 gap-3">
+    <button id="mapBtn" class="bg-white rounded-2xl shadow py-3 font-extrabold text-emerald-600 border-2 border-emerald-200">🗺️ 乘法熟練地圖</button>
+    <label class="bg-white rounded-2xl shadow p-2 flex items-center justify-center gap-1 text-sm font-bold text-slate-500">
+      秒答標準
+      <select id="fastSel" class="border-2 border-indigo-200 rounded-xl px-1 py-1 text-base text-slate-700">
+        <option value="3000">3 秒</option><option value="4000">4 秒</option><option value="5000">5 秒</option><option value="6000">6 秒</option>
+      </select>
+    </label>
+  </div>
+  <label class="mt-4 flex items-center gap-2 text-slate-500 font-bold"><input id="sayKj" type="checkbox" class="w-5 h-5"> 答對時念出口訣（七八五十六）</label>
+</section>
+
+<!-- ── 戰鬥 ── -->
+<section id="battle" class="screen flex-col items-center px-3 py-3 min-h-screen">
+  <div class="w-full max-w-2xl flex items-center justify-between">
+    <button id="quitBtn" class="text-indigo-500 font-bold text-lg px-2 py-1">← 離開</button>
+    <span id="progress" class="font-bold text-slate-500"></span>
+    <span id="mistakes" class="font-bold text-slate-400"></span>
+  </div>
+
+  <div class="w-full max-w-2xl flex items-end justify-center gap-2 sm:gap-4 mt-1">
+    <div id="pBox" class="relative text-center">
+      <div id="partner"></div>
+      <div id="pfx" class="absolute inset-0 pointer-events-none"></div>
+      <p id="pName" class="text-xs font-extrabold text-emerald-600 bg-emerald-50 rounded-full px-2"></p>
+    </div>
+    <div class="relative text-center">
+      <div id="monster" class="bob"></div>
+      <div id="fx" class="absolute inset-0 pointer-events-none"></div>
+      <p id="mName" class="font-extrabold text-slate-600 -mt-1 text-sm sm:text-base"></p>
+    </div>
+    <div class="mb-6">
+      <div id="mSay" class="bg-white border-2 border-slate-600 rounded-2xl px-3 py-1 text-sm font-bold max-w-[8.5rem] sm:max-w-[11rem]"></div>
+      <div class="w-32 sm:w-40 h-4 bg-slate-200 rounded-full mt-3 overflow-hidden border-2 border-slate-600"><div id="hp" class="hp h-full bg-rose-400" style="width:100%"></div></div>
+      <p id="hpText" class="text-xs text-slate-500 mt-1 font-bold"></p>
+    </div>
+  </div>
+
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-md border-4 border-indigo-200 px-4 py-3 mt-2 text-center">
+    <div id="q" class="flex items-center justify-center gap-3 text-5xl sm:text-6xl font-extrabold text-slate-700">
+      <span id="qa"></span><span class="text-indigo-400">×</span><span id="qb"></span><span class="text-indigo-400">=</span>
+      <span id="ans" class="ans px-2 py-1 inline-block"></span>
+    </div>
+    <div class="w-full h-3 bg-slate-100 rounded-full mt-3 overflow-hidden"><div id="energy" class="energy h-full bg-amber-400" style="width:100%"></div></div>
+    <p id="tag" class="text-sm text-amber-500 font-bold h-5 mt-1"></p>
+    <div id="hintBox" class="hidden mt-1 text-left bg-amber-50 border-2 border-amber-200 rounded-2xl p-3"></div>
+  </div>
+
+  <div id="pad" class="w-full max-w-md grid grid-cols-3 gap-2.5 mt-4">
+    <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
+    <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button>
+    <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button>
+    <button class="key del" data-k="del">⌫</button><button class="key" data-k="0">0</button><button class="key ok" data-k="ok">✓</button>
+  </div>
+  <button id="hintBtn" class="mt-4 bg-amber-100 border-2 border-amber-300 text-amber-700 font-extrabold rounded-2xl px-5 py-3 text-lg">💡 怎麼算比較快？</button>
+</section>
+
+<!-- ── 結果 ── -->
+<section id="result" class="screen flex-col items-center justify-center px-4 py-6 min-h-screen text-center">
+  <p id="rTitle" class="text-2xl font-extrabold text-indigo-600"></p>
+  <div id="rMonster" class="catch my-2"></div>
+  <p id="rName" class="text-3xl font-extrabold text-slate-700"></p>
+  <div class="w-64 mt-2">
+    <div class="h-4 bg-slate-100 rounded-full overflow-hidden border-2 border-emerald-300"><div id="rXp" class="xpbar h-full bg-emerald-400" style="width:0"></div></div>
+    <p id="rXpText" class="text-emerald-600 font-extrabold mt-1"></p>
+  </div>
+  <p id="rStars" class="text-5xl mt-2 tracking-widest"></p>
+  <p id="rFast" class="text-amber-600 font-extrabold mt-1"></p>
+  <p id="rMsg" class="text-slate-500 mt-1 font-bold"></p>
+  <p id="rBadge" class="mt-1 font-extrabold text-rose-500"></p>
+  <p id="rEgg" class="mt-1 font-extrabold text-amber-600"></p>
+  <div id="rMissed" class="mt-3 max-w-md"></div>
+  <div class="flex gap-3 mt-6">
+    <button id="againBtn" class="bg-indigo-500 text-white font-extrabold rounded-2xl px-6 py-3 text-xl shadow-[0_5px_0_#4338ca]">再玩一次</button>
+    <button id="menuBtn" class="bg-white border-2 border-indigo-200 text-indigo-600 font-extrabold rounded-2xl px-6 py-3 text-xl">回選單</button>
+  </div>
+</section>
+
+<!-- ── 熟練地圖 ── -->
+<div id="map" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
+  <div class="bg-white rounded-3xl p-3 sm:p-4 w-full max-w-xl max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-2">
+      <p class="text-2xl font-extrabold text-emerald-600">🗺️ 乘法熟練地圖</p>
+      <button id="mapClose" class="text-2xl px-2">✕</button>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs font-bold mb-3">
+      <span class="lv-green rounded px-2 py-1">秒答</span><span class="lv-yellow rounded px-2 py-1">會但要想（太慢）</span>
+      <span class="lv-red rounded px-2 py-1">最近答錯</span><span class="lv-new rounded px-2 py-1">還沒練</span>
+    </div>
+    <div id="mapGrid" class="overflow-x-auto"></div>
+    <p class="text-xs text-slate-400 mt-3">格子裡的小字是最近答對的平均秒數。最近 2 次都在秒答標準內答對才會變綠色；黃色表示會算但還要從頭背，這些題目會多出現。</p>
+  </div>
+</div>
+
+<!-- ── 圖鑑 ── -->
+<div id="dex" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-5 w-full max-w-xl max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-3">
+      <p class="text-2xl font-extrabold text-indigo-600">📖 怪獸圖鑑</p>
+      <button id="dexClose" class="text-2xl px-2">✕</button>
+    </div>
+    <div id="dexGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
+    <p class="text-sm text-slate-400 mt-3 text-center">點一下已收服的怪獸，就能選牠當夥伴！<br>夥伴 Lv.5 和 Lv.10 會進化；每天完成一關（拼字或乘法都可以）幫蛋保暖，3 天就孵出新怪獸。</p>
+  </div>
+</div>
+
+<!-- ── 進化／孵化 ── -->
+<div id="event" class="hidden fixed inset-0 z-50 bg-indigo-950 flex flex-col items-center justify-center text-center p-4">
+  <p id="evTitle" class="text-3xl font-extrabold text-white"></p>
+  <div id="evArt" class="my-4"></div>
+  <p id="evText" class="text-2xl font-extrabold text-yellow-200 min-h-[2rem]"></p>
+  <button id="evOk" class="invisible mt-6 bg-yellow-300 text-indigo-800 font-extrabold rounded-2xl px-8 py-3 text-xl shadow-[0_5px_0_#ca8a04]">太棒了！</button>
+</div>
+
+<script src="monsters.js"></script>
+<script>
+  // 題目：2～9 的乘法 × 1～9（a 是第幾段，a×b ＝ a 的 b 倍）
+  const TABLES = [2, 3, 4, 5, 6, 7, 8, 9];
+  const ALL = TABLES.flatMap(a => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(b => `${a}x${b}`));
+  const ROUND_MAX = 12;
+  const TAUNT = ['嘿嘿，算錯囉！', '再想想看～', '差一點點！', '你打不到我！'];
+  const OUCH = ['哎呀！', '好痛！', '你好厲害！', '嗚嗚…', '再來啊！'];
+  const CRIT = ['好快！', '秒答！', '來不及躲！', '哇，好強！'];
+
+  // 每一題的紀錄：hist 最近 6 次第一次作答（F 秒答、S 答對但慢、X 答錯／用提示），ms 最近 5 次答對的秒數
+  const stats = load('kev-math', {});
+  const badges = load('kev-math-badges', {});         // 段 → true
+  let FAST = load('kev-math-fast', 4000);
+  let sayKj = load('kev-math-saykj', true);
+  const st = (f) => stats[f] || (stats[f] = { hist: '', ms: [] });
+  const parse = (f) => f.split('x').map(Number);
+  function level(f) {
+    const h = (stats[f] || {}).hist || '';
+    if (!h) return 'new';
+    if (h.endsWith('X') || (h.slice(-4).match(/X/g) || []).length >= 2) return 'red';
+    if (h.endsWith('FF')) return 'green';
+    return 'yellow';
+  }
+  const avgSec = (f) => { const ms = (stats[f] || {}).ms || []; return ms.length ? ms.reduce((x, y) => x + y, 0) / ms.length / 1000 : null; };
+  const WEIGHT = { new: 3, red: 6, yellow: 4, green: 1 };
+  // weighted pick without replacement: 慢的、錯的題目出現機率高
+  const weighted = (pool, n) => pool.map(f => ({ f, k: Math.random() ** (1 / WEIGHT[level(f)]) })).sort((x, y) => y.k - x.k).slice(0, n).map(x => x.f);
+
+  // ── 口訣 ──
+  const CN = '零一二三四五六七八九';
+  const cnNum = (n) => n < 10 ? CN[n] : `${n >= 20 ? CN[Math.floor(n / 10)] : ''}十${n % 10 ? CN[n % 10] : ''}`;
+  const kouJue = (a, b) => `${CN[a]}${CN[b]}${a * b < 10 ? '得' : ''}${cnNum(a * b)}`;
+  let zhVoice = null;
+  const loadVoices = () => { const v = window.speechSynthesis ? speechSynthesis.getVoices() : []; zhVoice = v.find(x => x.lang === 'zh-TW') || v.find(x => /^zh/.test(x.lang)) || null; };
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function say(text) {
+    if (!sayKj || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-TW'; u.rate = 0.9;
+    if (zhVoice) u.voice = zhVoice;
+    speechSynthesis.speak(u);
+  }
+
+  // ── 提示：不從 ×1 開始，從好記的 ×2、×5、×10 跳過去 ──
+  function strategy(a, b) {
+    if (b === 1) return { text: `任何數 ×1 都是自己！`, rows: [] };
+    if (b === 2) return { text: `${a}×2 就是 ${a}＋${a}`, rows: [] };
+    if (b === 9) return { text: `${a}×10 是 ${a}0（後面加個 0），${a}×9 就是少一個 ${a}：`, steps: [`${a}×10 = ${a * 10}`, `${a * 10} − ${a} = ?`], from: 10 };
+    const k = b <= 5 ? 2 : 5;
+    const steps = [`${a}×${k} = ${a * k}`];
+    for (let i = k + 1; i < b; i++) steps.push(`${a}×${i} = ${a * i}`);
+    steps.push(`${a}×${b} = ?`);
+    return { text: `不用從 ${a}×1 開始背！從 ${a}×${k} 開始，每次多 ${a}：`, steps, from: k };
+  }
+  function dots(a, b, from) {
+    // b 排，每排 a 顆：好記的那幾排藍色，要往上加的是橘色；×9 畫 10 排、最後一排劃掉
+    const n = from === 10 ? 10 : b;
+    let h = '';
+    for (let r = 1; r <= n; r++) {
+      const col = from === 10 ? (r === 10 ? '#e2e8f0' : '#818cf8') : r <= (from || 0) ? '#818cf8' : '#f59e0b';
+      h += `<div class="leading-none${from === 10 && r === 10 ? ' line-through opacity-60' : ''}">${`<span class="dot" style="background:${col}"></span>`.repeat(a)}</div>`;
+    }
+    return `<div class="shrink-0">${h}</div>`;
+  }
+  function showHint() {
+    const c = G.cur;
+    if (!c || c.done) return;
+    const [a, b] = parse(c.f), s = strategy(a, b);
+    $('hintBox').innerHTML = `<div class="flex gap-3 items-start"><div class="flex-1"><p class="font-bold text-amber-700 text-sm">${s.text}</p>`
+      + (s.steps ? `<div class="mt-1 flex flex-wrap gap-1 text-lg font-extrabold">${s.steps.map((t, i) => `<span class="${i === s.steps.length - 1 ? 'text-rose-500' : 'text-indigo-600'}">${t}</span>${i < s.steps.length - 1 ? '<span class="text-slate-300">→</span>' : ''}`).join('')}</div>` : '')
+      + `</div>${b > 1 ? dots(a, b, s.from) : ''}</div>`;
+    $('hintBox').classList.remove('hidden');
+    if (!c.hinted) {
+      c.hinted = true;
+      if (!c.wrong) { c.wrong = true; markMissed(c.f); G.mistakes++; updateBars(); }   // 答錯後自動跳出的提示不再多扣一次
+    }
+  }
+
+  // ── 選單 ──
+  function renderHome() {
+    const seen = ALL.filter(f => level(f) !== 'new'), green = ALL.filter(f => level(f) === 'green');
+    $('fastSummary').textContent = seen.length ? `已經秒答 ${green.length} / ${ALL.length} 題` : '先玩一次，看看哪些題目可以秒答！';
+    const weak = ALL.filter(f => ['red', 'yellow'].includes(level(f)));
+    $('weakCount').textContent = weak.length ? `(${weak.length})` : '';
+    $('startWeak').disabled = !weak.length;
+    $('startWeak').classList.toggle('opacity-40', !weak.length);
+    $('gyms').innerHTML = TABLES.map(a => {
+      const g = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(b => level(`${a}x${b}`) === 'green').length;
+      return `<button class="gym rounded-2xl border-4 ${badges[a] ? 'border-amber-300 bg-amber-50' : 'border-rose-100 bg-rose-50'} py-2" data-gym="${a}">
+        <p class="text-2xl">${badges[a] ? '🏅' : '🏯'}</p><p class="font-extrabold text-slate-700">${a} 的道館</p>
+        <div class="mx-2 mt-1 h-2 bg-white rounded-full overflow-hidden"><div class="h-full bg-emerald-400" style="width:${(g / 9) * 100}%"></div></div>
+        <p class="text-[11px] text-slate-400 font-bold">秒答 ${g}/9</p></button>`;
+    }).join('');
+    $('fastSel').value = String(FAST);
+    $('sayKj').checked = sayKj;
+    renderWorld();
+  }
+
+  function renderMap() {
+    let h = '<table class="w-full border-separate" style="border-spacing:2px;table-layout:fixed"><tr><th style="width:1.9rem"></th>' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(b => `<th class="text-xs text-slate-400">×${b}</th>`).join('') + '</tr>';
+    for (const a of TABLES) {
+      h += `<tr><th class="text-sm text-slate-500 pr-1 whitespace-nowrap">${a}${badges[a] ? '🏅' : ''}</th>`;
+      for (let b = 1; b <= 9; b++) {
+        const f = `${a}x${b}`, s = avgSec(f);
+        h += `<td><div class="mapc lv-${level(f)}">${a * b}<span class="text-[9px] font-bold opacity-80">${s ? s.toFixed(1) + 's' : ''}</span></div></td>`;
+      }
+      h += '</tr>';
+    }
+    $('mapGrid').innerHTML = h + '</table>';
+  }
+
+  // ── 戰鬥 ──
+  let G = null, lastStart = null;
+  function begin(s) { lastStart = s; startRound(s); }
+
+  function startRound(s) {
+    const { mi, starter } = pickOpponent();
+    const narrow = innerWidth < 480, facts = s.facts();
+    G = { ...s, queue: [...facts], total: facts.length, done: 0, mistakes: 0, fast: 0, missed: new Set(), slow: new Set(), again: new Set(),
+          mi, starter, xp: 0, size: narrow ? 110 : 140, mopts: starter ? {} : { wild: true } };
+    $('monster').innerHTML = monsterSvg(MONSTERS[mi], G.size, 'happy', 1, G.mopts);
+    const name = starter ? MONSTERS[mi].name : s.gym ? `館主${MONSTERS[mi].name}` : `野生的${MONSTERS[mi].name}`;
+    $('mName').textContent = name;
+    $('mSay').textContent = starter ? `我是${MONSTERS[mi].name}！打倒我，我就當你的夥伴！` : s.gym ? `歡迎來到 ${s.gym} 的道館！` : `${name}出現了！`;
+    $('pBox').classList.toggle('hidden', partner === null);
+    if (partner !== null) {
+      $('partner').innerHTML = mon(partner, narrow ? 64 : 90, 'happy', { grow: false });
+      $('pName').textContent = `${pname(partner)} Lv.${lvOf(pets[partner] || 0).lv}`;
+    }
+    show('battle');
+    nextQ();
+  }
+
+  function nextQ() {
+    if (!G.queue.length) return finish();
+    const f = G.queue[0], [a, b] = parse(f);
+    G.cur = { f, a, b, typed: '', first: !G.again.has(f), wrong: false, hinted: false, done: false, lvBefore: level(f), t0: performance.now() };
+    $('qa').textContent = a; $('qb').textContent = b;
+    $('ans').textContent = ''; $('ans').className = 'ans px-2 py-1 inline-block';
+    $('hintBox').classList.add('hidden');
+    $('tag').textContent = G.again.has(f) ? '🔁 剛剛答錯的題目，再答一次！' : { red: '🔥 最近答錯過', yellow: '⏱ 這題要再快一點', new: '', green: '' }[G.cur.lvBefore];
+    // 能量條：秒答標準內答對就是會心一擊
+    const e = $('energy');
+    e.style.transitionDuration = '0s'; e.style.width = '100%'; e.className = 'energy h-full bg-amber-400';
+    void e.offsetWidth;
+    e.style.transitionDuration = FAST + 'ms'; e.style.width = '0%';
+    updateBars();
+  }
+
+  function updateBars() {
+    const left = G.total - G.done;
+    $('hp').style.width = `${(left / G.total) * 100}%`;
+    $('hpText').textContent = `HP ${left} / ${G.total}`;
+    $('progress').textContent = G.label;
+    $('mistakes').textContent = G.mistakes ? `✗ ${G.mistakes}` : '';
+  }
+
+  function press(k) {
+    const c = G && G.cur;
+    if (!c || c.done || !$('battle').classList.contains('on')) return;
+    if (k === 'del') c.typed = c.typed.slice(0, -1);
+    else if (k === 'ok') { if (c.typed) check(); return; }
+    else if (c.typed.length < 2) { c.typed += k; sfx.tap(); }
+    $('ans').textContent = c.typed;
+    $('ans').className = 'ans px-2 py-1 inline-block';
+  }
+
+  function check() {
+    const c = G.cur;
+    if (+c.typed === c.a * c.b) return win();
+    sfx.wrong();
+    G.mistakes++;
+    if (!c.wrong) markMissed(c.f);
+    c.wrong = true;
+    $('ans').className = 'ans bad px-2 py-1 inline-block';
+    $('q').classList.add('shake');
+    $('monster').classList.remove('bob'); $('monster').classList.add('giggle');
+    $('mSay').textContent = pick(TAUNT);
+    updateBars();
+    setTimeout(() => {
+      $('q').classList.remove('shake');
+      $('monster').classList.remove('giggle'); $('monster').classList.add('bob');
+      c.typed = ''; $('ans').textContent = ''; $('ans').className = 'ans px-2 py-1 inline-block';
+      showHint();   // 答錯就直接看「怎麼算比較快」
+    }, 700);
+  }
+
+  function record(f, out, ms) {
+    const s = st(f);
+    s.hist = (s.hist + out).slice(-6);
+    if (ms) s.ms = [...s.ms, Math.round(ms)].slice(-5);
+    save('kev-math', stats);
+  }
+  function markMissed(f) {
+    G.missed.add(f);
+    if (G.cur.first) record(f, 'X');
+  }
+
+  function win() {
+    const c = G.cur, ms = performance.now() - c.t0, fast = ms <= FAST && !c.wrong;
+    c.done = true;
+    $('energy').style.transitionDuration = '0s'; $('energy').style.width = $('energy').getBoundingClientRect().width + 'px';
+    $('ans').className = 'ans ok px-2 py-1 inline-block';
+    $('tag').textContent = kouJue(c.a, c.b);
+    say(kouJue(c.a, c.b));
+    if (c.first && !c.wrong) { record(c.f, fast ? 'F' : 'S', ms); if (!fast) G.slow.add(c.f); }
+    G.queue.shift();
+    // EXP：秒答 10（原本慢／錯的題目秒答 15），答對但慢 5，答錯或看提示後答對 3
+    const gain = c.wrong ? 3 : fast ? (['red', 'yellow'].includes(c.lvBefore) ? 15 : 10) : 5;
+    G.xp += gain;
+    if (fast) G.fast++;
+    if (partner !== null) {
+      const p = $('partner');
+      p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop');
+      $('pfx').insertAdjacentHTML('beforeend', `<span class="xpf">+${gain} EXP</span>`);
+      setTimeout(() => { $('pfx').innerHTML = ''; }, 1000);
+    }
+    if (c.wrong && !G.again.has(c.f)) { G.again.add(c.f); G.queue.push(c.f); }   // 答錯過的題，最後再答一次
+    if (c.first) {
+      G.done++;
+      const fx = $('fx');
+      fx.insertAdjacentHTML('beforeend', fast ? '<span class="zap">⚡</span><span class="crit">會心一擊！</span><span class="dmg">-1</span>' : '<span class="zap">⚡</span><span class="dmg">-1</span>');
+      setTimeout(() => { sfx.hit(); if (fast) tone(1320, 0.05, 0.15, 0.2, 'triangle'); $('monster').innerHTML = monsterSvg(MONSTERS[G.mi], G.size, 'ouch', 1, G.mopts); $('monster').classList.add('hit'); }, 300);
+      setTimeout(() => { fx.innerHTML = ''; $('monster').classList.remove('hit'); $('monster').innerHTML = monsterSvg(MONSTERS[G.mi], G.size, 'happy', 1, G.mopts); }, 950);
+      $('mSay').textContent = fast ? pick(CRIT) : pick(OUCH);
+    } else {
+      sfx.tap();
+      $('mSay').textContent = '記住了嗎？';
+    }
+    setTimeout(updateBars, 350);
+    setTimeout(nextQ, c.wrong ? 1800 : 1300);
+  }
+
+  function finish() {
+    sfx.win();
+    const m = MONSTERS[G.mi];
+    $('rTitle').textContent = G.starter ? `🎉 收服了${m.name}！牠是你的第一個夥伴！` : G.gym ? `🎉 打倒了 ${G.gym} 的道館館主！` : `🎉 打倒了野生的${m.name}！`;
+    const stars = G.mistakes === 0 ? 3 : G.mistakes <= 2 ? 2 : 1;
+    G.xp += stars === 3 ? 30 : stars === 2 ? 15 : 0;
+    // 道館徽章：全部第一次就答對，而且至少 7 題秒答
+    let badgeMsg = '';
+    if (G.gym) {
+      if (G.mistakes === 0 && G.fast >= 7) {
+        if (!badges[G.gym]) { badges[G.gym] = true; save('kev-math-badges', badges); G.xp += 50; badgeMsg = `🏅 拿到 ${G.gym} 的道館徽章！EXP +50`; }
+        else badgeMsg = `🏅 ${G.gym} 的道館徽章，守住了！`;
+      } else if (!badges[G.gym]) badgeMsg = `徽章條件：全部答對、至少 7 題秒答（這次秒答 ${G.fast} 題）`;
+    }
+    $('rBadge').textContent = badgeMsg;
+    const res = grantRound(G.mi, G.starter, G.xp);
+    $('rEgg').textContent = res.eggMsg;
+    showXpResult(res, G.xp);
+    $('rStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('rFast').textContent = `⚡ 秒答 ${G.fast} / ${G.total} 題`;
+    $('rMsg').textContent = stars === 3 ? (G.fast === G.total ? '全部秒答，太厲害了！' : '全部答對！慢的題目下次再快一點～') : stars === 2 ? '很棒！只錯一點點！' : '完成了！答錯的題目會多出現，下次再挑戰～';
+    const list = [...new Set([...G.missed, ...G.slow])];
+    $('rMissed').innerHTML = list.length ? `<p class="text-sm text-slate-400 font-bold mb-1">要多練習的題目：</p><div class="flex flex-wrap justify-center gap-2">${list.map(f => {
+      const [a, b] = parse(f), bad = G.missed.has(f);
+      return `<button class="bg-white border-2 ${bad ? 'border-rose-200' : 'border-amber-200'} rounded-xl px-3 py-1 font-bold" data-kj="${kouJue(a, b)}">${bad ? '❌' : '⏱'} ${a}×${b}=${a * b}　<span class="text-slate-400 text-sm">${kouJue(a, b)}</span></button>`;
+    }).join('')}</div>` : '';
+    show('result');
+    confetti();
+    if (res.events.length) setTimeout(() => playEvents(res.events), 1400);
+  }
+
+  // ── events ──
+  $('startRandom').onclick = () => begin({ facts: () => shuffle(weighted(ALL, ROUND_MAX)), label: '🎲 隨機挑戰' });
+  $('startWeak').onclick = () => {
+    const weak = ALL.filter(f => ['red', 'yellow'].includes(level(f)));
+    if (weak.length) begin({ facts: () => shuffle(weighted(ALL.filter(f => ['red', 'yellow'].includes(level(f))), ROUND_MAX)), label: '🔥 弱點特訓' });
+  };
+  $('gyms').onclick = (e) => {
+    const b = e.target.closest('[data-gym]');
+    if (!b) return;
+    const a = +b.dataset.gym;
+    begin({ gym: a, facts: () => shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => `${a}x${x}`)), label: `🏯 ${a} 的道館` });
+  };
+  $('againBtn').onclick = () => begin(lastStart);
+  $('menuBtn').onclick = () => { renderHome(); show('home'); };
+  $('quitBtn').onclick = () => { renderHome(); show('home'); };
+  $('hintBtn').onclick = showHint;
+  $('pad').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); };
+  $('rMissed').onclick = (e) => { const b = e.target.closest('[data-kj]'); if (b) say(b.dataset.kj); };
+  $('mapBtn').onclick = () => { renderMap(); $('map').classList.remove('hidden'); };
+  $('mapClose').onclick = () => $('map').classList.add('hidden');
+  $('map').onclick = (e) => { if (e.target.id === 'map') $('map').classList.add('hidden'); };
+  $('fastSel').onchange = (e) => { FAST = +e.target.value; save('kev-math-fast', FAST); };
+  $('sayKj').onchange = (e) => { sayKj = e.target.checked; save('kev-math-saykj', sayKj); };
+  wireWorld(renderHome);
+  // keyboard also works on a computer
+  document.addEventListener('keydown', (e) => {
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('del');
+    else if (e.key === 'Enter') press('ok');
+  });
+
+  renderHome();
+</script>
+</body>
+</html>
