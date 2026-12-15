@@ -290,7 +290,12 @@
 
   // ── 選單 ──
   function renderHome() {
-    $('areas').innerHTML = AREAS.map(a => {
+    const bookOf = (a) => a.src.split('・')[0];
+    $('areas').innerHTML = AREAS.map((a, i) => {
+      const head = i && bookOf(a) === bookOf(AREAS[i - 1]) ? '' : `<p class="font-extrabold text-indigo-500 text-lg mt-3 -mb-1 px-1">📚 ${bookOf(a)}</p>`;
+      return head + areaCard(a);
+    }).join('');
+    function areaCard(a) {
       const ready = READY.includes(a), st = areaSt[a.id] || {}, m = MONSTERS[a.mi];
       if (!ready) return `<div class="bg-white/60 rounded-3xl border-4 border-dashed border-slate-200 p-3 flex items-center gap-3">
         <div class="silhouette shrink-0">${monsterSvg(m, 56)}</div>
@@ -313,14 +318,14 @@
         </div>
         ${canPlay ? (st.cleared ? '' : '<p class="text-xs text-slate-400 font-bold mt-1 text-center">過一次「練習」，就能挑戰頭目！</p>') : '<p class="text-xs text-slate-400 font-bold mt-1 text-center">先把認識卡全部看過一次，就能開始練習</p>'}
       </div>`;
-    }).join('');
+    }
     const nStar = [...starred].filter(w => IDIOMS[w]).length;
     $('castle').innerHTML = `<div class="flex justify-center">${monsterSvg(MONSTERS[7], 56)}</div><p class="font-extrabold text-violet-600">幽幽古堡</p>
       <p class="text-xs text-slate-400 font-bold">只出 ⭐ 的成語</p>
       <button id="startReview" class="abtn w-full mt-2 border-violet-300 bg-violet-50 text-violet-700" ${nStar ? '' : 'disabled'}>👻 複習 ${nStar ? `(${nStar})` : ''}</button>`;
     const allBadge = AREAS.every(a => (areaSt[a.id] || {}).badge);
     $('final').innerHTML = `<div class="flex justify-center ${allBadge ? '' : 'silhouette'}">${monsterSvg(MONSTERS[9], 56)}</div><p class="font-extrabold text-teal-600">閃閃龍之谷</p>
-      <p class="text-xs text-slate-400 font-bold">${allBadge ? '全部成語大會考！' : '集滿 8 個徽章就開放'}</p>
+      <p class="text-xs text-slate-400 font-bold">${allBadge ? '全部成語大會考！' : `集滿 ${AREAS.length} 個徽章就開放`}</p>
       <button id="startFinal" class="abtn w-full mt-2 border-teal-300 bg-teal-50 text-teal-700" ${allBadge ? '' : 'disabled'}>🐉 總複習</button>`;
     $('startReview').onclick = () => begin({ kind: 'review', label: '👻 幽幽古堡', words: () => weighted([...starred].filter(w => IDIOMS[w]), 8) });
     $('startFinal').onclick = () => begin({ kind: 'final', label: '🐉 總複習', words: () => weighted(ALLW, 12) });
