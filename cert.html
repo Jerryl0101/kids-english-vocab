@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>英文單字認證 - 國小二年級</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
+<meta name="theme-color" content="#818cf8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="學習主頁" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body { overflow-x: hidden; max-width: 100%; }
+  @keyframes pop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .pop-in { animation: pop 0.35s ease-out; }
+  .card-tile:active { transform: scale(0.97); }
+</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-100 via-yellow-50 to-pink-100 flex flex-col items-center justify-center px-4 py-6 font-sans">
+
+  <header class="text-center mb-6 pop-in">
+    <a href="index.html" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-indigo-500 hover:text-indigo-700 mb-1">← 回首頁</a>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-indigo-600 drop-shadow-sm">🏅 英文單字認證 🏅</h1>
+    <p class="text-slate-500 mt-2 text-sm sm:text-base">學校每學期的單字認證考試，選一種方式練習吧！</p>
+  </header>
+
+  <main class="w-full max-w-2xl flex flex-col gap-6 pop-in">
+
+    <!-- 每學期一段。之後加入其他學期時，照這一段再複製一份。 -->
+    <section>
+      <h2 class="text-lg font-extrabold text-slate-600 mb-3 text-center">二年級上學期 <span class="text-sm font-bold text-rose-500">（這學期・150 個單字）</span></h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <a href="vocab.html" class="card-tile group flex flex-col items-center justify-center gap-2 bg-white rounded-3xl shadow-md hover:shadow-xl border-4 border-indigo-200 hover:border-indigo-400 transition-all px-4 py-8 text-center">
+          <span class="text-5xl group-hover:scale-110 transition-transform">🔤</span>
+          <span class="text-lg font-extrabold text-indigo-600">單字學習</span>
+          <span class="text-xs text-slate-400">單字卡・聽力測驗・複習</span>
+        </a>
+        <a href="spell.html" class="card-tile group flex flex-col items-center justify-center gap-2 bg-white rounded-3xl shadow-md hover:shadow-xl border-4 border-rose-200 hover:border-rose-400 transition-all px-4 py-8 text-center">
+          <span class="text-5xl group-hover:scale-110 transition-transform">⚔️</span>
+          <span class="text-lg font-extrabold text-rose-500">拼字闖關</span>
+          <span class="text-xs text-slate-400">拼對單字・收服怪獸</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-8 text-xs text-slate-400">for Shin Shing Grade 2 💛</footer>
+
+</body>
+</html>
