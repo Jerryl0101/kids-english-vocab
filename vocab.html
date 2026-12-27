@@ -111,6 +111,7 @@
   <header class="text-center mb-3">
     <a href="cert.html" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-indigo-500 hover:text-indigo-700 mb-1">← 英文單字認證</a>
     <h1 class="text-2xl sm:text-3xl font-extrabold text-indigo-600 drop-shadow-sm">🌟 英文單字練習 🌟</h1>
+    <p id="setName" class="text-sm font-extrabold text-rose-500"></p>
     <p class="hidden sm:block text-slate-500 mt-1 text-sm">點一下卡片看答案，再按「下一個」繼續！</p>
 
     <div class="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 mt-2 px-2">
@@ -260,7 +261,8 @@
   let reviewMode = false;
   let shuffleMode = false;
 
-  const starred = new Set(JSON.parse(localStorage.getItem('kev-starred') || '[]'));
+  document.getElementById('setName').textContent = '📚 ' + WORD_SET.name + '（' + WORDS.length + ' 個單字）';
+  const starred = new Set(JSON.parse(localStorage.getItem(wkey('kev-starred')) || '[]'));
   const allIndices = WORDS.map((_, i) => i);
   let activeIndices = allIndices;
   let playPos = 0;
@@ -320,7 +322,7 @@
   rangeEndInput.value = WORDS.length;
 
   function saveStarred() {
-    localStorage.setItem('kev-starred', JSON.stringify([...starred]));
+    localStorage.setItem(wkey('kev-starred'), JSON.stringify([...starred]));
   }
 
   function shuffle(arr) {
