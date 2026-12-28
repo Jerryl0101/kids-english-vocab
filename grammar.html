@@ -270,6 +270,41 @@
           { en: "hard", zh: "硬的" }, { en: "strong", zh: "堅固的" }, { en: "shiny", zh: "發亮的" }, { en: "see through", zh: "透明的" }
         ]
       }
+    },
+    {
+      id: "phonics-u4",
+      book: "Phonics",
+      exam: true,
+      title: "Unit 4 dr / gr / tr（字首 r 混合音）",
+      blends: [
+        { label: "dr", words: [{ en: "drum", zh: "鼓" }, { en: "dragon", zh: "龍" }, { en: "dress", zh: "洋裝" }] },
+        { label: "gr", words: [{ en: "grape", zh: "葡萄" }, { en: "grass", zh: "草" }, { en: "green", zh: "綠色" }] },
+        { label: "tr", words: [{ en: "truck", zh: "卡車" }, { en: "trap", zh: "陷阱" }, { en: "trip", zh: "旅行" }] }
+      ]
+    },
+    {
+      id: "phonics-u5",
+      book: "Phonics",
+      exam: true,
+      title: "Unit 5 sm / sn / sp / sw（字首 s 混合音）",
+      blends: [
+        { label: "sm", words: [{ en: "smile", zh: "微笑" }, { en: "smell", zh: "聞" }, { en: "smoke", zh: "煙" }] },
+        { label: "sn", words: [{ en: "snake", zh: "蛇" }, { en: "snore", zh: "打呼" }, { en: "snow", zh: "雪" }] },
+        { label: "sp", words: [{ en: "spin", zh: "旋轉" }, { en: "space", zh: "太空" }] },
+        { label: "sw", words: [{ en: "swan", zh: "天鵝" }, { en: "swim", zh: "游泳" }] }
+      ]
+    },
+    {
+      id: "phonics-u6",
+      book: "Phonics",
+      exam: true,
+      title: "Unit 6 -sk / -st / -mp / -nk（字尾混合音）",
+      blends: [
+        { label: "-sk", words: [{ en: "mask", zh: "面具" }, { en: "desk", zh: "書桌" }] },
+        { label: "-st", words: [{ en: "nest", zh: "鳥巢" }, { en: "fast", zh: "快的" }, { en: "vest", zh: "背心" }] },
+        { label: "-mp", words: [{ en: "lamp", zh: "燈" }, { en: "jump", zh: "跳" }] },
+        { label: "-nk", words: [{ en: "skunk", zh: "臭鼬" }, { en: "pink", zh: "粉紅色" }, { en: "wink", zh: "眨眼" }] }
+      ]
     }
   ];
 
@@ -348,12 +383,20 @@
     html += `<section class="bg-white rounded-3xl shadow-md border-4 border-emerald-200 p-4 sm:p-6">
       <h2 class="text-xl font-extrabold text-emerald-600 mb-3">${unit.title}</h2>`;
 
-    html += `<h3 class="font-bold text-slate-600 text-sm mb-2">📖 單字</h3>${wordGrid(unit.vocab)}`;
+    if (unit.vocab) html += `<h3 class="font-bold text-slate-600 text-sm mb-2">📖 單字</h3>${wordGrid(unit.vocab)}`;
+
+    if (unit.blends) {
+      html += `<p class="text-xs text-slate-400 mb-3">兩個子音連在一起，要很快地連著唸。點單字聽發音。</p>`;
+      unit.blends.forEach((b) => {
+        html += `<h3 class="font-bold text-slate-600 text-sm mt-3 mb-2">🔤 <span class="text-emerald-600 text-base">${b.label}</span></h3>${wordGrid(b.words)}`;
+      });
+    }
 
     if (unit.phonics) {
       html += `<h3 class="font-bold text-slate-600 text-sm mt-4 mb-2">🔤 ${unit.phonics.label}</h3>${wordGrid(unit.phonics.words)}`;
     }
 
+    if (unit.grammar) {
     html += `<h3 class="font-bold text-slate-600 text-sm mt-4 mb-2">✏️ 文法：${unit.grammar.title}</h3>`;
     html += `<div class="space-y-3">`;
     unit.grammar.points.forEach((point) => {
@@ -364,6 +407,7 @@
       </div>`;
     });
     html += `</div>`;
+    }
 
     if (unit.daily) {
       html += `<h3 class="font-bold text-slate-600 text-sm mt-4 mb-2">💬 ${unit.daily.label}</h3>`;
@@ -398,7 +442,7 @@
       }
       const opt = document.createElement("option");
       opt.value = unit.id;
-      opt.textContent = unit.title;
+      opt.textContent = unit.title + (unit.exam ? "（期末考）" : "");
       currentGroup.appendChild(opt);
     });
   }
@@ -409,7 +453,9 @@
   });
 
   renderUnitOptions();
-  renderUnit(GRAMMAR_UNITS[0]);
+  const firstUnit = GRAMMAR_UNITS.find((u) => u.exam) || GRAMMAR_UNITS[0]; // open on the current exam scope
+  unitSelect.value = firstUnit.id;
+  renderUnit(firstUnit);
 </script>
 
 </body>
