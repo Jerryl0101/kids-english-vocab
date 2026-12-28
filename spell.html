@@ -172,12 +172,23 @@
 <script src="words.js"></script>
 <script src="monsters.js"></script>
 <script>
-  const IS_G2A = WORD_SET.id === 'g2a';
-  // 老師的抽考進度（題號 1 起算），前一晚在家練隔天要考的範圍。二年級上學期照抽考日期；其他學期沒有抽考表，就每 10 個一段，再加複習（最後一項＝預設的「全部複習」）
-  const chunks = (n) => { const c = []; for (let lo = 1; lo <= n; lo += 10) c.push([null, lo, Math.min(lo + 9, n)]);
-    if (n > 50) for (let lo = 1; lo <= n; lo += 50) c.push([null, lo, Math.min(lo + 49, n), '複習']);
-    c.push([null, 1, n, '全部複習']); return c; };
-  const SCHEDULE = (IS_G2A ? [
+  const G2A = WORD_SEL.find((s) => s.id === 'g2a');
+  const IS_G2A = WORD_SEL.length === 1 && !!G2A;
+  // 只選二上：照老師的抽考進度（題號 1 起算），前一晚在家練隔天要考的範圍。
+  // 其他情況沒有抽考表，用 ranges()：一個學期就每 10 個一段＋每 50 個複習；多個學期就每個學期 50 個一段＋整個學期；
+  // 最後一項都是「全部」，也是預設的大按鈕。
+  function ranges() {
+    const c = [], multi = WORD_SEL.length > 1, step = multi ? 50 : 10;
+    for (const s of WORD_SEL) {
+      const n = s.words.length, tag = multi ? s.short + ' ' : '', o = s.offset;
+      for (let lo = 1; lo <= n; lo += step) { const hi = Math.min(lo + step - 1, n); c.push({ lo: o + lo, hi: o + hi, label: `${tag}第 ${lo}～${hi} 個` }); }
+      if (!multi && n > 50) for (let lo = 1; lo <= n; lo += 50) { const hi = Math.min(lo + 49, n); c.push({ lo, hi, label: `第 ${lo}～${hi} 個 複習` }); }
+      if (multi) c.push({ lo: o + 1, hi: o + n, label: `${s.short} 全部 ${n} 個` });
+    }
+    c.push({ lo: 1, hi: WORDS.length, label: multi ? `全部 ${WORDS.length} 個（${WORD_SET.name}）` : `第 1～${WORDS.length} 個 全部複習` });
+    return c;
+  }
+  const SCHEDULE = IS_G2A ? [
     ['2026-11-09', 1, 10], ['2026-11-10', 11, 20], ['2026-11-11', 21, 30], ['2026-11-12', 31, 40], ['2026-11-13', 1, 40, '複習'],
     ['2026-11-16', 41, 50], ['2026-11-17', 51, 60], ['2026-11-18', 61, 70],
     ['2026-11-23', 71, 80], ['2026-11-24', 41, 80, '複習'], ['2026-11-25', 81, 90], ['2026-11-26', 91, 100], ['2026-11-27', 101, 110],
@@ -185,16 +196,16 @@
     ['2026-12-07', 1, 50, '複習考'], ['2026-12-09', 51, 100, '複習考'], ['2026-12-11', 101, 150, '複習考'],
     ['2026-12-14', 1, 150, '複習考'], ['2026-12-16', 1, 150, '複習考'], ['2026-12-18', 1, 150, '複習考'], ['2026-12-21', 1, 150, '複習考'],
     ['2026-12-23', 1, 150, '複習考'], ['2026-12-28', 1, 150, '英單認證'],
-  ] : chunks(WORDS.length)).map(([d, lo, hi, kind]) => ({ d, lo, hi, kind }));
-  // 「目前易錯單字」（題號），出現機率提高
-  const HARD = new Set(IS_G2A ? [8, 14, 24, 25, 26, 31, 33, 34, 35, 41, 42, 43, 44, 45, 46, 51, 57, 65, 66, 67, 68, 69, 74, 75, 91, 99, 100, 101, 105, 106,
-    124, 125, 126, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 149, 150] : []);
+  ].map(([d, lo, hi, kind]) => ({ d, lo, hi, kind })) : ranges();
+  // 二上的「目前易錯單字」（二上題號），出現機率提高；換算成合併後的編號（0 起算）
+  const HARD = new Set(G2A ? [8, 14, 24, 25, 26, 31, 33, 34, 35, 41, 42, 43, 44, 45, 46, 51, 57, 65, 66, 67, 68, 69, 74, 75, 91, 99, 100, 101, 105, 106,
+    124, 125, 126, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 149, 150].map((q) => G2A.offset + q - 1) : []);
   const ROUND_MAX = 12;
 
   const TAUNT = ['嘿嘿，拼錯囉！', '再想想看～', '差一點點！', '你抓不到我！'];
   const OUCH = ['哎呀！', '好痛！', '你好厲害！', '嗚嗚…', '再來啊！'];
 
-  const starred = new Set(load(wkey('kev-starred'), []));   // word indices, shared with vocab.html
+  const starred = loadStarredWords();   // 合併後的單字編號；和 vocab.html 共用，各學期分開存
   let autoSpeak = load('kev-spell-autospeak', true);
 
   // ── 注音 ──
@@ -226,8 +237,8 @@
 
   // ── 關卡選單 ──
   const WEEK = '日一二三四五六';
-  const dateLabel = (d) => { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return `${m}/${dd}（${WEEK[new Date(y, m - 1, dd).getDay()]}）`; };
-  const rangeText = (s) => `第 ${s.lo}～${s.hi} 個單字${s.kind ? `・${s.kind}` : ''}`;
+  const dateLabel = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${m}/${dd}（${WEEK[new Date(y, m - 1, dd).getDay()]}）`; };
+  const rangeText = (s) => s.label || `第 ${s.lo}～${s.hi} 個單字${s.kind ? `・${s.kind}` : ''}`;
   const nextTest = () => SCHEDULE.find(s => s.d > todayStr()) || SCHEDULE.at(-1);
 
   function renderHome() {
@@ -236,7 +247,7 @@
     if (!IS_G2A) { $('nextTitle').textContent = '📚 複習全部單字'; $('startToday').textContent = '開始複習！'; $('pickLabel').textContent = '選範圍：'; }
     $('nextLabel').textContent = n.d ? dateLabel(n.d) : WORD_SET.name;
     $('nextRange').textContent = rangeText(n);
-    $('daySelect').innerHTML = SCHEDULE.map((s, i) => `<option value="${i}"${s === n ? ' selected' : ''}>${s.d ? dateLabel(s.d) + '　' : '第 '}${s.lo}～${s.hi}${s.d ? '' : ' 個'}${s.kind ? ' ' + s.kind : ''}</option>`).join('');
+    $('daySelect').innerHTML = SCHEDULE.map((s, i) => `<option value="${i}"${s === n ? ' selected' : ''}>${s.d ? `${dateLabel(s.d)}　${s.lo}～${s.hi}${s.kind ? ' ' + s.kind : ''}` : s.label}</option>`).join('');
     $('starCount').textContent = starred.size ? `(${starred.size})` : '';
     $('startStarred').disabled = !starred.size;
     $('startStarred').classList.toggle('opacity-40', !starred.size);
@@ -246,14 +257,14 @@
 
   // weighted pick without replacement: 易錯 and ⭐ words ×4
   function weighted(pool, n) {
-    return pool.map(i => ({ i, k: Math.random() ** (1 / ((HARD.has(i + 1) || starred.has(i)) ? 4 : 1)) }))
+    return pool.map(i => ({ i, k: Math.random() ** (1 / ((HARD.has(i) || starred.has(i)) ? 4 : 1)) }))
       .sort((a, b) => b.k - a.k).slice(0, n).map(x => x.i);
   }
   function roundFor(s) {
     const range = []; for (let q = s.lo; q <= s.hi; q++) range.push(q - 1);
     if (range.length <= 10) {
       // 當天的字全上，再從學過的字加碼 2 個易錯／星號字
-      const learned = []; for (let q = 1; q < s.lo; q++) if (HARD.has(q) || starred.has(q - 1)) learned.push(q - 1);
+      const learned = []; for (let q = 1; q < s.lo; q++) if (HARD.has(q - 1) || starred.has(q - 1)) learned.push(q - 1);
       return shuffle([...range, ...weighted(learned, 2)]);
     }
     return shuffle(weighted(range, ROUND_MAX));
@@ -290,7 +301,7 @@
     G.cur.tiles = shuffle([...need, ...extra]).map(ch => ({ ch, used: false }));
     $('emoji').textContent = w.emoji;
     $('zh').innerHTML = renderZhuyin(w.ruby);
-    $('tag').textContent = G.again.has(wi) ? '🔁 剛剛拼錯的字，再拼一次！' : (HARD.has(wi + 1) ? '🔥 易錯單字' : '');
+    $('tag').textContent = G.again.has(wi) ? '🔁 剛剛拼錯的字，再拼一次！' : (HARD.has(wi) ? '🔥 易錯單字' : '');
     updateBars();
     draw();
     if (autoSpeak) setTimeout(() => speak(w.en), 250);
@@ -358,7 +369,7 @@
 
   function markMissed(wi) {
     G.missed.add(wi);
-    if (!starred.has(wi)) { starred.add(wi); save(wkey('kev-starred'), [...starred]); }
+    if (!starred.has(wi)) { starred.add(wi); saveStarredWords(starred); }
   }
 
   function win() {
@@ -368,7 +379,7 @@
     speak(w.en);
     G.queue.shift();
     // EXP：一次就拼對 10，易錯／星號字一次拼對 20，拼錯或用提示後拼對 3
-    const gain = c.first && !c.wrong ? ((HARD.has(c.wi + 1) || G.wasStarred.has(c.wi)) ? 20 : 10) : 3;
+    const gain = c.first && !c.wrong ? ((HARD.has(c.wi) || G.wasStarred.has(c.wi)) ? 20 : 10) : 3;
     G.xp += gain;
     if (partner !== null) {
       const p = $('partner');
@@ -435,7 +446,7 @@
   // ── events ──
   let lastStart = null;
   function begin(s) { lastStart = s; startRound(s.words(), s.label); }
-  const fromSchedule = (s) => ({ words: () => roundFor(s), label: `${s.d ? dateLabel(s.d) + ' ' : WORD_SET.name + ' '}${s.lo}～${s.hi}` });
+  const fromSchedule = (s) => ({ words: () => roundFor(s), label: s.d ? `${dateLabel(s.d)} ${s.lo}～${s.hi}` : `${WORD_SET.name} ${s.label}` });
   $('startToday').onclick = () => begin(fromSchedule(nextTest()));
   $('startPicked').onclick = () => begin(fromSchedule(SCHEDULE[$('daySelect').value]));
   $('startStarred').onclick = () => starred.size && begin({ words: () => shuffle([...starred]).slice(0, ROUND_MAX), label: '⭐ 複習星號字' });

@@ -1,8 +1,10 @@
 // 英文單字認證：每學期一份單字表，都照考卷題號排（index 0 = 第 1 題）。vocab.html 和 spell.html 共用。
-// 網址加 ?set=<id> 選學期，沒加就用 current 的那個學期。
+// 網址加 ?set=<id>,<id>… 選一個或多個學期（cert.html 用勾選的），沒加就用 current 的那個學期。
+// 選多個學期時，單字照「舊學期在前」接成一份 WORDS，編號顯示成「一上 12」（見 wordLabel）。
 // ▍加新學期：在下面加一份 WORDS_xxx，在 WORD_SETS 加一筆，再到 cert.html 複製一段學期區塊，連結帶 ?set=<id>。
 //   新學期要當「這學期」時，把 current: true 移到它身上。
-// ▍進度：g2a 沿用最早的 key（kev-starred…），其他學期的 key 後面加 -<id>（見 wkey），各學期的星號字分開記。
+// ▍進度：星號字每個學期分開存（g2a 用最早的 key kev-starred，其他加 -<id>），
+//   loadStarredWords / saveStarredWords 會在「合併後的編號」和「各學期自己的編號」之間換算。
 
 // 二年級上學期（150 個）
 const WORDS_G2A = [
@@ -386,11 +388,34 @@ const WORDS_G1A = [
   { en: "push", zh: "推", ruby: "<ruby>推<rt>ㄊㄨㄟ</rt></ruby>", emoji: "🫸" },
 ];
 
-const WORD_SETS = [
-  { id: 'g2a', name: '二年級上學期', words: WORDS_G2A, current: true },
-  { id: 'g1b', name: '一年級下學期', words: WORDS_G1B },
-  { id: 'g1a', name: '一年級上學期', words: WORDS_G1A },
+const WORD_SETS = [   // 新學期放最上面
+  { id: 'g2a', name: '二年級上學期', short: '二上', words: WORDS_G2A, current: true },
+  { id: 'g1b', name: '一年級下學期', short: '一下', words: WORDS_G1B },
+  { id: 'g1a', name: '一年級上學期', short: '一上', words: WORDS_G1A },
 ];
-const WORD_SET = WORD_SETS.find((s) => s.id === new URLSearchParams(location.search).get('set')) || WORD_SETS.find((s) => s.current);
-const WORDS = WORD_SET.words;
-const wkey = (k) => (WORD_SET.id === 'g2a' ? k : k + '-' + WORD_SET.id);
+const WORD_SEL = (() => {
+  const ids = (new URLSearchParams(location.search).get('set') || '').split(',');
+  const sel = WORD_SETS.filter((s) => ids.includes(s.id)).reverse();   // 舊學期在前
+  return sel.length ? sel : WORD_SETS.filter((s) => s.current);
+})();
+{ let o = 0; for (const s of WORD_SEL) { s.offset = o; o += s.words.length; } }
+const WORDS = WORD_SEL.flatMap((s) => s.words);
+const WORD_SET = WORD_SEL.length === 1 ? WORD_SEL[0]
+  : { id: WORD_SEL.map((s) => s.id).join(','), name: WORD_SEL.map((s) => s.short).join('＋'), combo: true };
+const wordSetOf = (i) => WORD_SEL.find((s) => i >= s.offset && i < s.offset + s.words.length);
+const wordLabel = (i) => { const s = wordSetOf(i); return WORD_SEL.length > 1 ? s.short + ' ' + (i - s.offset + 1) : String(i + 1); };
+const setKey = (k, s) => (s.id === 'g2a' ? k : k + '-' + s.id);
+function loadStarredWords() {
+  const r = new Set();
+  for (const s of WORD_SEL) {
+    let a = []; try { a = JSON.parse(localStorage.getItem(setKey('kev-starred', s))) || []; } catch {}
+    for (const i of a) if (i >= 0 && i < s.words.length) r.add(s.offset + i);
+  }
+  return r;
+}
+function saveStarredWords(set) {
+  for (const s of WORD_SEL) {
+    const a = [...set].filter((i) => i >= s.offset && i < s.offset + s.words.length).map((i) => i - s.offset);
+    try { localStorage.setItem(setKey('kev-starred', s), JSON.stringify(a)); } catch {}
+  }
+}

@@ -163,6 +163,7 @@
       />
       <span>題</span>
     </div>
+    <p id="rangeHint" class="hidden mt-1 text-[11px] sm:text-xs text-slate-400"></p>
 
   </header>
 
@@ -262,7 +263,12 @@
   let shuffleMode = false;
 
   document.getElementById('setName').textContent = '📚 ' + WORD_SET.name + '（' + WORDS.length + ' 個單字）';
-  const starred = new Set(JSON.parse(localStorage.getItem(wkey('kev-starred')) || '[]'));
+  const starred = loadStarredWords();
+  if (WORD_SET.combo) {   // 合併多個學期：題號是接起來的，告訴小朋友哪一段是哪個學期
+    const hint = document.getElementById('rangeHint');
+    hint.textContent = WORD_SEL.map((s) => `${s.short} ${s.offset + 1}～${s.offset + s.words.length}`).join('・');
+    hint.classList.remove('hidden');
+  }
   const allIndices = WORDS.map((_, i) => i);
   let activeIndices = allIndices;
   let playPos = 0;
@@ -322,7 +328,7 @@
   rangeEndInput.value = WORDS.length;
 
   function saveStarred() {
-    localStorage.setItem(wkey('kev-starred'), JSON.stringify([...starred]));
+    saveStarredWords(starred);
   }
 
   function shuffle(arr) {
@@ -842,13 +848,15 @@
         q &&
         !w.en.toLowerCase().includes(q) &&
         !w.zh.toLowerCase().includes(q) &&
-        String(i + 1) !== q
+        String(i + 1) !== q &&
+        wordLabel(i) !== q
       ) return;
       shown += 1;
       const li = document.createElement('li');
       li.className = 'flex items-baseline gap-3 py-2';
       li.innerHTML =
         `<span class="w-8 shrink-0 text-right text-xs font-mono text-slate-400">${i + 1}</span>` +
+        (WORD_SET.combo ? `<span class="w-12 shrink-0 text-xs text-slate-400">${wordLabel(i)}</span>` : '') +
         `<span class="w-32 sm:w-40 shrink-0 font-bold text-slate-800 break-words">${w.en}</span>` +
         `<span class="flex-1 min-w-0 text-slate-600 break-words">${w.zh}` +
         (starred.has(i) ? ' <span class="text-amber-400">⭐</span>' : '') +
