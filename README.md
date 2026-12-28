@@ -1,6 +1,6 @@
 # 學習主頁 - 國小二年級
 
-給國小二年級小朋友使用的英文與數學學習工具，純靜態 HTML（無建置流程），開啟即可使用。首頁 `index.html` 是入口，項目有：**英文單字認證**（`cert.html`，學校每學期的單字認證考試，依學期分段，每學期有**單字學習** `vocab.html` 和**拼字闖關** `spell.html` 兩種練法；單字表在 `words.js` 的 `WORD_SETS`，網址用 `?set=g2a`、`?set=g1a` 選學期）、**乘法道館**（`math.html`）、**成語森林**（`idiom.html`）、**文法內容**（`grammar.html`）、**課文學習**（`reading.html`）。
+給國小二年級小朋友使用的英文與數學學習工具，純靜態 HTML（無建置流程），開啟即可使用。首頁 `index.html` 是入口，項目有：**英文單字認證**（`cert.html`，學校每學期的單字認證考試，依學期分段，每學期有**單字學習** `vocab.html` 和**拼字闖關** `spell.html` 兩種練法；單字表在 `words.js` 的 `WORD_SETS`，網址用 `?set=g2a`、`?set=g1b`、`?set=g1a` 選學期）、**乘法道館**（`math.html`）、**成語森林**（`idiom.html`）、**文法內容**（`grammar.html`）、**課文學習**（`reading.html`）。
 
 🔗 **線上使用：[https://kids-vocab-beige.vercel.app/](https://kids-vocab-beige.vercel.app/)**
 （GitHub Pages 鏡像：<https://jerryl0101.github.io/kids-english-vocab/>）
