@@ -108,6 +108,7 @@
     {
       id: "u2reading2",
       unit: 2,
+      exam: true,
       title: "Reading 2: The Ugly Duckling",
       paragraphs: [
         { en: `Mama Duck sits on her nest, keeping her eggs warm. At last, the eggs crack open, and little ducklings come out. "Peep, peep, peep!" they cry. "Are you all out?" Mama Duck asks.`, zh: "鴨媽媽坐在窩裡，讓蛋保持溫暖。終於，蛋殼裂開了，小鴨寶寶們出來了。「啾、啾、啾!」牠們叫著。「你們都出來了嗎?」鴨媽媽問道。" },
@@ -122,6 +123,7 @@
     {
       id: "u2reading3",
       unit: 2,
+      exam: true,
       title: "Reading 3: Fun on a Hot Day",
       paragraphs: [
         { en: "Mom: Look, the sun is up. This will be another hot day. Rosa: Not another hot day! I do not like the heat. Joe: I don't, either. There is nothing to do when it is so hot.", zh: "媽媽:你看，太陽出來了。今天又會是個大熱天。蘿莎:又是大熱天!我不喜歡這麼熱。喬:我也是。天氣這麼熱，什麼事都不能做。" },
@@ -129,6 +131,21 @@
         { en: "Rosa: What about Uncle Jake? He has a pool. The water in the pool is cool. Will Uncle Jake let us swim in his pool? Mom: That's a great idea, Rosa. I'm sure your uncle would love to have you visit. Joe: I will call Uncle Jake to ask him if we can swim in his pool.", zh: "蘿莎:傑克叔叔怎麼樣?他有一個游泳池。池裡的水很涼。傑克叔叔會讓我們去他的泳池游泳嗎?媽媽:這是個好主意，蘿莎。我相信你們的叔叔一定很樂意你們去拜訪。喬:我會打電話給傑克叔叔，問他我們能不能去他的泳池游泳。" },
         { en: "Mom: I bet he will invite you. Joe: Uncle Jake invited us. We can swim in his pool! Rosa: Hooray! We don't have to stay at home another day! Mom: I will take you over to Uncle Jake's. You will have a wonderful time at his place.", zh: "媽媽:我猜他會邀請你們的。喬:傑克叔叔邀請我們了。我們可以去他的泳池游泳!蘿莎:太好了!我們不用再多待一天在家裡了!媽媽:我會帶你們去傑克叔叔家。你們在那裡一定會玩得很開心。" },
         { en: "Joe: Look, the sun is hot out there. But we are lucky. We are cool in the pool. Rosa: If tomorrow is another hot day, I hope Uncle Jake will invite us to come swimming in his pool again!", zh: "喬:你看，外面的太陽好熱。但我們很幸運。我們在泳池裡很涼快。蘿莎:如果明天又是個大熱天，我希望傑克叔叔會再邀請我們去他的泳池游泳!" }
+      ]
+    },
+    {
+      id: "u3reading1",
+      unit: 3,
+      exam: true,
+      title: "Reading 1: A Special Time",
+      paragraphs: [
+        { en: "This is Mr. Grimes and his family. It is a special time. Mr. Grimes likes to eat and have fun with his family. Everyone laughs and has a fine time.", zh: "這是格萊姆斯先生和他的家人。這是一段特別的時光。格萊姆斯先生喜歡和家人一起吃飯、一起玩。每個人都笑著，度過了愉快的時光。" },
+        { en: "Jed and his family like to eat outside by the lake. Jed smiles and takes a big bite. It is a special time.", zh: "傑德和他的家人喜歡在湖邊的戶外吃飯。傑德笑著咬了一大口。這是一段特別的時光。" },
+        { en: "Sam's dad takes him to a baseball game. The game is a special time. They sit in the red seats. Dad and Sam can see it all from there!", zh: "山姆的爸爸帶他去看棒球比賽。這場比賽是一段特別的時光。他們坐在紅色的座位上。爸爸和山姆從那裡什麼都看得到!" },
+        { en: "Sam and his dad eat snacks. Sam jumps up to get a ball. It is a special time. Sam and his dad have a lot of fun.", zh: "山姆和爸爸一起吃點心。山姆跳起來去接一顆球。這是一段特別的時光。山姆和爸爸玩得好開心。" },
+        { en: "Tim's mom and dad take him and his sister Val to the beach. It is a special time. Val and Mom don't like to dig in the sand. Val and Mom like to walk on the sand. Waves crash behind them. It is a fine day.", zh: "提姆的爸爸媽媽帶他和妹妹薇爾去海邊。這是一段特別的時光。薇爾和媽媽不喜歡挖沙子。薇爾和媽媽喜歡在沙灘上散步。海浪在她們身後拍打著。真是美好的一天。" },
+        { en: "Tam and her mom like to have fun on the swing. Tam and Mom swing and swing. It is a special time. Tam sings a fun song. Mom and Tam swing and clap to the song.", zh: "譚和媽媽喜歡一起盪鞦韆。譚和媽媽盪呀盪。這是一段特別的時光。譚唱了一首好玩的歌。媽媽和譚一邊盪鞦韆，一邊跟著歌拍手。" },
+        { en: "Len and his dad like to hike. They hike one mile. Then they take a quick rest by a big tree. Dad tells Len a tale that makes him smile. It is a special time.", zh: "連恩和爸爸喜歡健行。他們走了一英里。然後他們在一棵大樹旁邊休息一下。爸爸跟連恩說了一個故事，讓他笑了。這是一段特別的時光。" }
       ]
     }
   ];
@@ -154,7 +171,7 @@
   const playAllBtn = document.getElementById("playAllBtn");
   const rateGroup = document.getElementById("rateGroup");
 
-  let currentLesson = LESSONS[0];
+  let currentLesson = LESSONS.find((l) => l.exam) || LESSONS[0]; // open on the current exam scope
 
   const RATES = [
     { label: "0.5x", value: 0.5 },
@@ -251,7 +268,7 @@
       }
       const opt = document.createElement("option");
       opt.value = lesson.id;
-      opt.textContent = lesson.title;
+      opt.textContent = lesson.title + (lesson.exam ? "（期末考）" : "");
       currentGroup.appendChild(opt);
     });
   }
@@ -278,6 +295,7 @@
   });
 
   renderLessonOptions();
+  lessonSelect.value = currentLesson.id;
   renderRateGroup();
   renderLesson(currentLesson);
 </script>
