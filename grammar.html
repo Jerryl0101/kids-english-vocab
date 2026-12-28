@@ -387,6 +387,7 @@
 
     if (unit.blends) {
       html += `<p class="text-xs text-slate-400 mb-3">兩個子音連在一起，要很快地連著唸。點單字聽發音。</p>`;
+      html += `<a href="phonics.html" class="inline-block mb-2 text-sm font-extrabold text-teal-600 bg-teal-50 border-2 border-teal-200 rounded-xl px-3 py-1">🎮 去 Phonics 闖關練習 →</a>`;
       unit.blends.forEach((b) => {
         html += `<h3 class="font-bold text-slate-600 text-sm mt-3 mb-2">🔤 <span class="text-emerald-600 text-base">${b.label}</span></h3>${wordGrid(b.words)}`;
       });

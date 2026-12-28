@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Phonics 闖關 - 國小二年級</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
+<meta name="theme-color" content="#14b8a6" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Phonics 闖關" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="monsters.css" />
+<style>
+  .tile { min-width: 3rem; height: 3.4rem; border-radius: .9rem; background: linear-gradient(#fff, #ccfbf1); border: 3px solid #2dd4bf; box-shadow: 0 4px 0 #0d9488;
+          font-size: 1.9rem; font-weight: 800; color: #115e59; transition: transform .1s, opacity .2s; }
+  .tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d9488; }
+  .tile.used { opacity: .15; pointer-events: none; }
+  .slot { width: 2.5rem; height: 3.2rem; border-bottom: 5px solid #5eead4; border-radius: 6px; background: #f0fdfa; font-size: 2rem; font-weight: 800; color: #115e59;
+          display: inline-flex; align-items: center; justify-content: center; }
+  .slot.given { color: #0d9488; background: #ccfbf1; }
+  .slot.ok { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+  .slot.bad { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+  .opt { border-radius: 1.2rem; border: 3px solid #99f6e4; background: #fff; box-shadow: 0 4px 0 #5eead4; font-size: 1.9rem; font-weight: 800; color: #134e4a; padding: .7rem .5rem; }
+  .opt:active { transform: translateY(3px); box-shadow: 0 1px 0 #5eead4; }
+  .opt.ok { background: #dcfce7; border-color: #22c55e; box-shadow: 0 4px 0 #16a34a; }
+  .opt.bad { background: #fee2e2; border-color: #ef4444; box-shadow: none; opacity: .6; }
+  .chip { border: 3px solid #99f6e4; background: #fff; color: #0f766e; border-radius: 9999px; padding: .35rem .9rem; font-weight: 800; }
+  .chip.on { background: #14b8a6; border-color: #14b8a6; color: #fff; }
+  .spk { font-size: 2.6rem; width: 5rem; height: 5rem; border-radius: 9999px; background: #14b8a6; color: #fff; box-shadow: 0 5px 0 #0f766e; }
+  .spk:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f766e; }
+  @media (max-width: 420px) { .tile { min-width: 2.6rem; height: 3rem; font-size: 1.6rem; } .slot { width: 2.1rem; height: 2.8rem; font-size: 1.7rem; } .opt { font-size: 1.5rem; } }
+</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-teal-50 via-yellow-50 to-sky-100 font-sans text-slate-700">
+<div id="confetti"></div>
+
+<!-- ── 選單 ── -->
+<section id="home" class="screen on flex-col items-center px-4 py-6 min-h-screen">
+  <div class="w-full max-w-xl flex items-center justify-between mb-4">
+    <a href="index.html" class="text-teal-600 font-bold text-lg">← 主頁</a>
+    <button id="dexBtn" class="bg-white rounded-full px-4 py-2 shadow font-bold text-teal-600 border-2 border-teal-200">📖 怪獸圖鑑 <span id="dexCount"></span></button>
+  </div>
+  <h1 class="text-3xl sm:text-4xl font-extrabold text-teal-600 text-center">🔤 Phonics 闖關</h1>
+  <p class="text-slate-500 mt-2 mb-5 text-center">聽清楚每一個聲音，開頭的混合音和最後一個子音都不能漏掉！</p>
+
+  <div class="w-full max-w-xl grid grid-cols-2 gap-3 mb-4">
+    <div class="bg-white rounded-3xl shadow-md border-4 border-emerald-200 p-3 text-center flex flex-col items-center">
+      <p class="text-sm font-bold text-emerald-600">🤝 我的夥伴</p>
+      <div id="hPartner" class="flex justify-center"></div>
+      <p id="hPName" class="font-extrabold text-slate-700 leading-tight"></p>
+      <div class="w-full h-3 bg-slate-100 rounded-full mt-1 overflow-hidden border border-emerald-300"><div id="hXp" class="h-full bg-emerald-400" style="width:0"></div></div>
+      <p id="hXpText" class="text-xs text-slate-400 font-bold mt-0.5"></p>
+      <button id="pickPartner" class="mt-2 text-sm font-extrabold text-emerald-600 bg-emerald-50 border-2 border-emerald-200 rounded-xl px-3 py-1">換夥伴</button>
+    </div>
+    <div class="bg-white rounded-3xl shadow-md border-4 border-amber-200 p-3 text-center flex flex-col items-center">
+      <p class="text-sm font-bold text-amber-600">🥚 神秘的蛋</p>
+      <div id="hEgg" class="flex justify-center"></div>
+      <p id="hEggDots" class="text-xl tracking-widest"></p>
+      <p id="hEggText" class="text-xs text-slate-500 font-bold mt-1"></p>
+      <p id="hStreak" class="text-xs text-orange-500 font-extrabold mt-1"></p>
+    </div>
+  </div>
+
+  <div class="w-full max-w-xl bg-white rounded-3xl shadow-md border-4 border-teal-200 p-5">
+    <p class="font-extrabold text-teal-600 mb-2">📚 範圍 <span class="text-xs text-rose-500">（期末考 Unit 4–6）</span></p>
+    <div id="unitChips" class="flex flex-wrap gap-2"></div>
+    <p class="font-extrabold text-teal-600 mt-4 mb-2">🎯 題型</p>
+    <div id="modeChips" class="flex flex-wrap gap-2"></div>
+    <p id="modeNote" class="text-xs text-slate-400 font-bold mt-2"></p>
+    <p id="summary" class="text-slate-500 font-bold mt-3 text-center"></p>
+    <button id="startBtn" class="mt-3 w-full bg-teal-500 hover:bg-teal-600 text-white text-2xl font-extrabold rounded-2xl py-4 shadow-[0_5px_0_#0f766e] active:translate-y-1 active:shadow-none">開始挑戰！</button>
+    <button id="weakBtn" class="mt-3 w-full bg-white text-amber-600 text-lg font-extrabold rounded-2xl py-3 border-2 border-amber-300">🔥 錯過的字再練一次 <span id="weakCount"></span></button>
+  </div>
+
+  <div class="w-full max-w-xl bg-white rounded-3xl shadow-md border-4 border-sky-200 p-4 mt-4">
+    <p class="font-extrabold text-sky-600 mb-2">🗂️ 單字表 <span class="text-xs text-slate-400">點一下聽發音；紅字是最近答錯的</span></p>
+    <div id="wordList" class="space-y-2"></div>
+  </div>
+</section>
+
+<!-- ── 戰鬥 ── -->
+<section id="battle" class="screen flex-col items-center px-3 py-3 min-h-screen">
+  <div class="w-full max-w-2xl flex items-center justify-between">
+    <button id="quitBtn" class="text-teal-600 font-bold text-lg px-2 py-1">← 離開</button>
+    <span id="progress" class="font-bold text-slate-500"></span>
+    <span id="mistakes" class="font-bold text-slate-400"></span>
+  </div>
+
+  <div class="w-full max-w-2xl flex items-end justify-center gap-2 sm:gap-4 mt-1">
+    <div id="pBox" class="relative text-center">
+      <div id="partner"></div>
+      <div id="pfx" class="absolute inset-0 pointer-events-none"></div>
+      <p id="pName" class="text-xs font-extrabold text-emerald-600 bg-emerald-50 rounded-full px-2"></p>
+    </div>
+    <div class="relative text-center">
+      <div id="monster" class="bob"></div>
+      <div id="fx" class="absolute inset-0 pointer-events-none"></div>
+      <p id="mName" class="font-extrabold text-slate-600 -mt-1 text-sm sm:text-base"></p>
+    </div>
+    <div class="mb-6">
+      <div id="mSay" class="bg-white border-2 border-slate-600 rounded-2xl px-3 py-1 text-sm font-bold max-w-[8.5rem] sm:max-w-[11rem]"></div>
+      <div class="w-32 sm:w-40 h-4 bg-slate-200 rounded-full mt-3 overflow-hidden border-2 border-slate-600"><div id="hp" class="hp h-full bg-rose-400" style="width:100%"></div></div>
+      <p id="hpText" class="text-xs text-slate-500 mt-1 font-bold"></p>
+    </div>
+  </div>
+
+  <div id="card" class="w-full max-w-md bg-white rounded-3xl shadow-md border-4 border-teal-200 px-4 py-4 mt-2 text-center"></div>
+  <p id="tag" class="text-sm text-amber-600 font-bold min-h-[1.25rem] mt-2 text-center"></p>
+  <button id="hintBtn" class="mt-2 bg-amber-100 border-2 border-amber-300 text-amber-700 font-extrabold rounded-2xl px-5 py-2 text-lg">💡 提示</button>
+</section>
+
+<!-- ── 結果 ── -->
+<section id="result" class="screen flex-col items-center justify-center px-4 py-6 min-h-screen text-center">
+  <p id="rTitle" class="text-2xl font-extrabold text-teal-600"></p>
+  <div id="rMonster" class="catch my-2"></div>
+  <p id="rName" class="text-3xl font-extrabold text-slate-700"></p>
+  <div class="w-64 mt-2">
+    <div class="h-4 bg-slate-100 rounded-full overflow-hidden border-2 border-emerald-300"><div id="rXp" class="xpbar h-full bg-emerald-400" style="width:0"></div></div>
+    <p id="rXpText" class="text-emerald-600 font-extrabold mt-1"></p>
+  </div>
+  <p id="rStars" class="text-5xl mt-2 tracking-widest"></p>
+  <p id="rMsg" class="text-slate-500 mt-1 font-bold"></p>
+  <p id="rEgg" class="mt-1 font-extrabold text-amber-600"></p>
+  <div id="rMissed" class="mt-3 max-w-md"></div>
+  <div class="flex gap-3 mt-6">
+    <button id="againBtn" class="bg-teal-500 text-white font-extrabold rounded-2xl px-6 py-3 text-xl shadow-[0_5px_0_#0f766e]">再玩一次</button>
+    <button id="menuBtn" class="bg-white border-2 border-teal-200 text-teal-600 font-extrabold rounded-2xl px-6 py-3 text-xl">回選單</button>
+  </div>
+</section>
+
+<!-- ── 圖鑑 ── -->
+<div id="dex" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-5 w-full max-w-xl max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-3">
+      <p class="text-2xl font-extrabold text-indigo-600">📖 怪獸圖鑑</p>
+      <button id="dexClose" class="text-2xl px-2">✕</button>
+    </div>
+    <div id="dexGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-3"></div>
+    <p class="text-sm text-slate-400 mt-3 text-center">點一下已收服的怪獸，就能選牠當夥伴！<br>夥伴 Lv.5 和 Lv.10 會進化；每天完成一關（拼字、乘法或 Phonics 都可以）幫蛋保暖，3 天就孵出新怪獸。</p>
+  </div>
+</div>
+
+<!-- ── 進化／孵化 ── -->
+<div id="event" class="hidden fixed inset-0 z-50 bg-indigo-950 flex flex-col items-center justify-center text-center p-4">
+  <p id="evTitle" class="text-3xl font-extrabold text-white"></p>
+  <div id="evArt" class="my-4"></div>
+  <p id="evText" class="text-2xl font-extrabold text-yellow-200 min-h-[2rem]"></p>
+  <button id="evOk" class="invisible mt-6 bg-yellow-300 text-indigo-800 font-extrabold rounded-2xl px-8 py-3 text-xl shadow-[0_5px_0_#ca8a04]">太棒了！</button>
+</div>
+
+<script src="monsters.js"></script>
+<script>
+  // Phonics book Unit 4–6 Picture Words. pic = emoji（課本圖片不放上公開網站）, alt = 只差一個音的三選一選項
+  const UNITS = {
+    4: { label: 'Unit 4', note: 'dr / gr / tr', blends: ['dr', 'gr', 'tr'], words: [
+      ['drum', '鼓', '🥁', ['drop', 'gum']], ['dragon', '龍', '🐉', ['wagon', 'drag']], ['dress', '洋裝', '👗', ['press', 'desk']],
+      ['grape', '葡萄', '🍇', ['tape', 'grass']], ['grass', '草', '🌿', ['glass', 'gas']], ['green', '綠色', '🟩', ['queen', 'grin']],
+      ['truck', '卡車', '🚚', ['duck', 'trick']], ['trap', '陷阱', '🪤', ['tap', 'trip']], ['trip', '旅行', '🧳', ['tip', 'drip']]] },
+    5: { label: 'Unit 5', note: 'sm / sn / sp / sw', blends: ['sm', 'sn', 'sp', 'sw'], words: [
+      ['smile', '微笑', '😊', ['mile', 'smell']], ['smell', '聞', '👃', ['spell', 'sell']], ['smoke', '煙', '💨', ['snake', 'poke']],
+      ['snake', '蛇', '🐍', ['snack', 'make']], ['snore', '打呼', '😴', ['store', 'sore']], ['snow', '雪', '❄️', ['show', 'slow']],
+      ['spin', '旋轉', '🌀', ['pin', 'skin']], ['space', '太空', '🚀', ['place', 'pace']], ['swan', '天鵝', '🦢', ['swim', 'wand']],
+      ['swim', '游泳', '🏊', ['slim', 'win']]] },
+    6: { label: 'Unit 6', note: '-sk / -st / -mp / -nk', blends: ['sk', 'st', 'mp', 'nk'], end: true, words: [
+      ['mask', '面具', '🎭', ['mass', 'map']], ['desk', '書桌', '📚', ['deck', 'dust']], ['nest', '鳥巢', '🪺', ['net', 'next']],
+      ['fast', '快的', '🏎️', ['fat', 'last']], ['vest', '背心', '🦺', ['best', 'vet']], ['lamp', '燈', '💡', ['lap', 'lump']],
+      ['jump', '跳', '🤸', ['jug', 'dump']], ['skunk', '臭鼬', '🦨', ['sunk', 'skin']], ['pink', '粉紅色', '🩷', ['pig', 'ink']],
+      ['wink', '眨眼', '😉', ['win', 'wing']]] },
+  };
+  const WORDS = Object.entries(UNITS).flatMap(([u, U]) => U.words.map(([en, zh, pic, alt]) => {
+    const blend = U.end ? U.blends.find(b => en.endsWith(b)) : U.blends.find(b => en.startsWith(b));
+    return { en, zh, pic, alt, unit: +u, blend, end: !!U.end };
+  }));
+  const W = Object.fromEntries(WORDS.map(w => [w.en, w]));
+  const MODES = { mix: '🎲 混合', spell: '✏️ 聽音拼字', hear: '👂 聽音三選一', pic: '🖼️ 看圖選音' };
+  const MODE_NOTE = {
+    mix: '三種題型混在一起，跟考卷一樣。',
+    spell: '對應考卷 Q1 聽寫：聽單字，用字母拼出來。',
+    hear: '對應考卷 Q1 圈選：三個字只差一個音，聽清楚是哪一個。',
+    pic: '對應考卷 Q3a：看圖說出單字，選出開頭或結尾的混合音。',
+  };
+  const ROUND = 10;
+  const TAUNT = ['嘿嘿，聽錯囉！', '再聽一次～', '差一點點！', '你打不到我！'];
+  const OUCH = ['哎呀！', '好痛！', '你好厲害！', '嗚嗚…', '再來啊！'];
+
+  // 每個字的紀錄：最近 6 次第一次作答（O 對、X 錯）
+  const stats = load('kev-phonics', {});
+  let units = load('kev-phonics-units', [4, 5, 6]);
+  let mode = load('kev-phonics-mode', 'mix');
+  const hist = (en) => (stats[en] || '');
+  const isWeak = (en) => { const h = hist(en); return h.endsWith('X') || (h.slice(-4).match(/X/g) || []).length >= 2; };
+  const record = (en, ok) => { stats[en] = (hist(en) + (ok ? 'O' : 'X')).slice(-6); save('kev-phonics', stats); };
+  const weightOf = (en) => !hist(en) ? 3 : isWeak(en) ? 6 : hist(en).endsWith('OO') ? 1 : 3;
+  const weighted = (pool, n) => pool.map(w => ({ w, k: Math.random() ** (1 / weightOf(w.en)) })).sort((a, b) => b.k - a.k).slice(0, n).map(x => x.w);
+
+  // ── 英文語音（和 grammar.html 一樣挑自然的聲音） ──
+  let voices = [];
+  const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function enVoice() {
+    const en = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    const score = (v) => (v.lang === 'en-US' ? 2 : 0) + (/natural|neural|online|premium|enhanced/i.test(v.name) ? 5 : 0) + (/google/i.test(v.name) ? 3 : 0);
+    return en.sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  function speak(text, slow) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = slow ? 0.55 : 0.8;
+    const v = enVoice(); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+
+  // ── 選單 ──
+  function renderHome() {
+    $('unitChips').innerHTML = [4, 5, 6].map(u => `<button class="chip ${units.includes(u) ? 'on' : ''}" data-u="${u}">${UNITS[u].label} <span class="text-xs opacity-80">${UNITS[u].note}</span></button>`).join('');
+    $('modeChips').innerHTML = Object.entries(MODES).map(([k, v]) => `<button class="chip ${mode === k ? 'on' : ''}" data-m="${k}">${v}</button>`).join('');
+    $('modeNote').textContent = MODE_NOTE[mode];
+    const pool = WORDS.filter(w => units.includes(w.unit));
+    const good = pool.filter(w => hist(w.en).endsWith('OO')).length;
+    $('summary').textContent = pool.some(w => hist(w.en)) ? `這個範圍有 ${pool.length} 個字，已經連續答對 2 次的有 ${good} 個` : `這個範圍有 ${pool.length} 個字，先玩一次看看！`;
+    const weak = WORDS.filter(w => isWeak(w.en));
+    $('weakCount').textContent = weak.length ? `(${weak.length})` : '';
+    $('weakBtn').disabled = !weak.length;
+    $('weakBtn').classList.toggle('opacity-40', !weak.length);
+    $('wordList').innerHTML = [4, 5, 6].map(u => `<div><p class="text-sm font-extrabold text-slate-500">${UNITS[u].label}・${UNITS[u].note}</p><div class="flex flex-wrap gap-1.5 mt-1">${UNITS[u].words.map(([en, zh, pic]) =>
+      `<button class="rounded-xl border-2 ${isWeak(en) ? 'border-rose-300 text-rose-600' : 'border-slate-200 text-slate-700'} bg-white px-2 py-1 font-bold" data-say="${en}">${pic} ${en} <span class="text-xs text-slate-400">${zh}</span></button>`).join('')}</div></div>`).join('');
+    renderWorld();
+  }
+
+  // ── 出題 ──
+  function makeQ(w, type) {
+    if (type === 'mix') type = pick(['spell', 'spell', 'hear', 'hear', 'pic']);
+    if (type === 'spell') {
+      // 拼字方塊：單字的字母＋2 個容易混淆的字母
+      const confuse = { d: 't', t: 'd', g: 'k', m: 'n', n: 'm', p: 'b', s: 'z', k: 'c', e: 'a', i: 'e', a: 'e', o: 'u', u: 'a' };
+      const extra = [];
+      if (!w.en.endsWith('e') && !extra.includes('e')) extra.push('e');
+      for (const ch of w.en) { const c = confuse[ch]; if (c && !w.en.includes(c) && !extra.includes(c)) { extra.push(c); break; } }
+      while (extra.length < 2) { const c = pick('bcdfhklrtw'.split('')); if (!w.en.includes(c) && !extra.includes(c)) extra.push(c); }
+      return { w, type, tiles: shuffle([...w.en.split(''), ...extra]).map((ch, i) => ({ ch, i, used: false })), typed: [], given: 0 };
+    }
+    if (type === 'hear') return { w, type, opts: shuffle([w.en, ...w.alt]) };
+    const all = Object.values(UNITS).flatMap(U => U.blends.map(b => (U.end ? '-' : '') + b + (U.end ? '' : '-')));
+    const right = (w.end ? '-' : '') + w.blend + (w.end ? '' : '-');
+    const same = UNITS[w.unit].blends.map(b => (w.end ? '-' : '') + b + (w.end ? '' : '-'));
+    const opts = shuffle([...new Set([right, ...shuffle(same.filter(x => x !== right)).slice(0, 2), ...shuffle(all.filter(x => !same.includes(x))).slice(0, 1)])]).slice(0, 4);
+    if (!opts.includes(right)) opts[0] = right;
+    return { w, type: 'pic', opts: shuffle(opts), right };
+  }
+
+  // ── 戰鬥 ──
+  let G = null, lastStart = null;
+  function begin(s) { lastStart = s; startRound(s); }
+  function startRound(s) {
+    const { mi, starter } = pickOpponent();
+    const narrow = innerWidth < 480, list = s.words();
+    G = { ...s, queue: list.map(w => makeQ(w, s.mode)), total: list.length, done: 0, mistakes: 0, missed: new Set(), again: new Set(),
+          mi, starter, xp: 0, size: narrow ? 100 : 130, mopts: starter ? {} : { wild: true } };
+    $('monster').innerHTML = monsterSvg(MONSTERS[mi], G.size, 'happy', 1, G.mopts);
+    const name = starter ? MONSTERS[mi].name : `野生的${MONSTERS[mi].name}`;
+    $('mName').textContent = name;
+    $('mSay').textContent = starter ? `我是${MONSTERS[mi].name}！打倒我，我就當你的夥伴！` : `${name}出現了！`;
+    $('pBox').classList.toggle('hidden', partner === null);
+    if (partner !== null) {
+      $('partner').innerHTML = mon(partner, narrow ? 60 : 84, 'happy', { grow: false });
+      $('pName').textContent = `${pname(partner)} Lv.${lvOf(pets[partner] || 0).lv}`;
+    }
+    show('battle');
+    nextQ();
+  }
+
+  function nextQ() {
+    if (!G.queue.length) return finish();
+    const q = G.queue[0];
+    G.cur = { ...q, first: !G.again.has(q.w.en + q.type), wrong: false, hinted: false, done: false };
+    if (q.type === 'spell') { G.cur.typed = []; G.cur.tiles = q.tiles.map(t => ({ ...t, used: false })); G.cur.given = 0; }
+    $('tag').textContent = G.again.has(q.w.en + q.type) ? '🔁 剛剛答錯的題目，再答一次！' : isWeak(q.w.en) ? '🔥 最近答錯過的字' : '';
+    renderCard();
+    updateBars();
+    if (q.type !== 'pic') setTimeout(() => speak(q.w.en), 350);
+  }
+
+  const speakerBtns = (en) => `<div class="flex justify-center items-center gap-3"><button class="spk" data-say="${en}">🔊</button><button class="chip" data-slow="${en}">🐢 慢慢唸</button></div>`;
+  function renderCard() {
+    const c = G.cur, w = c.w;
+    let h = '';
+    if (c.type === 'spell') {
+      h += `<p class="text-sm font-bold text-teal-600 mb-2">✏️ 聽一聽，把單字拼出來</p>${speakerBtns(w.en)}`;
+      if (c.hinted) h += `<p class="mt-2 text-xl">${w.pic} <span class="font-bold text-slate-500">${w.zh}</span></p>`;
+      h += `<div class="flex justify-center gap-1 mt-3 flex-wrap">${w.en.split('').map((ch, i) => {
+        const given = i < c.given, t = given ? null : c.typed[i - c.given];
+        return `<span class="slot ${given ? 'given' : ''} ${c.state || ''}">${given ? ch : t ? t.ch : ''}</span>`;
+      }).join('')}</div>`;
+      h += `<div class="flex justify-center gap-2 mt-4 flex-wrap">${c.tiles.map((t, k) => `<button class="tile ${t.used ? 'used' : ''}" data-t="${k}">${t.ch}</button>`).join('')}</div>`;
+      h += `<div class="flex justify-center gap-2 mt-3"><button class="chip" data-back="1">⌫ 退一格</button><button class="chip" data-clear="1">清除</button></div>`;
+    } else if (c.type === 'hear') {
+      h += `<p class="text-sm font-bold text-teal-600 mb-2">👂 聽一聽，是哪一個字？</p>${speakerBtns(w.en)}`;
+      if (c.hinted) h += `<p class="mt-2 text-xl">${w.pic} <span class="font-bold text-slate-500">${w.zh}</span></p>`;
+      h += `<div class="grid grid-cols-3 gap-2 mt-4">${c.opts.map(o => `<button class="opt ${c.bad && c.bad.includes(o) ? 'bad' : ''} ${c.done && o === w.en ? 'ok' : ''}" data-o="${o}">${o}</button>`).join('')}</div>`;
+    } else {
+      h += `<p class="text-sm font-bold text-teal-600 mb-1">🖼️ 看圖說說看，${w.end ? '最後' : '開頭'}是哪個混合音？</p>`;
+      h += `<div class="text-7xl leading-none my-2">${w.pic}</div><p class="font-bold text-slate-500">${w.zh}</p>`;
+      if (c.hinted || c.done) h += `<p class="mt-1 text-2xl font-extrabold text-slate-700">${c.done ? w.en : w.en.replace(w.blend, '_'.repeat(w.blend.length).split('').join(' '))}</p>`;
+      h += `<div class="grid grid-cols-2 gap-2 mt-3">${c.opts.map(o => `<button class="opt ${c.bad && c.bad.includes(o) ? 'bad' : ''} ${c.done && o === c.right ? 'ok' : ''}" data-o="${o}">${o}</button>`).join('')}</div>`;
+    }
+    $('card').innerHTML = h;
+    $('hintBtn').textContent = c.type === 'spell' ? (c.hinted ? '💡 再給一個字母' : '💡 看圖和中文') : c.type === 'hear' ? '💡 看圖和中文' : '💡 給我看單字';
+  }
+
+  function updateBars() {
+    const left = G.total - G.done;
+    $('hp').style.width = `${(left / G.total) * 100}%`;
+    $('hpText').textContent = `HP ${left} / ${G.total}`;
+    $('progress').textContent = G.label;
+    $('mistakes').textContent = G.mistakes ? `✗ ${G.mistakes}` : '';
+  }
+
+  function miss() {
+    const c = G.cur;
+    sfx.wrong();
+    G.mistakes++;
+    if (!c.wrong) { G.missed.add(c.w.en); if (c.first) record(c.w.en, false); }
+    c.wrong = true;
+    $('card').classList.add('shake');
+    $('monster').classList.remove('bob'); $('monster').classList.add('giggle');
+    $('mSay').textContent = pick(TAUNT);
+    updateBars();
+    setTimeout(() => { $('card').classList.remove('shake'); $('monster').classList.remove('giggle'); $('monster').classList.add('bob'); }, 700);
+  }
+
+  function hint() {
+    const c = G && G.cur;
+    if (!c || c.done) return;
+    if (c.type === 'spell' && c.hinted) {
+      // 再給一個字母：把下一個字母填進去
+      if (c.given < c.w.en.length - 1) {
+        c.typed.forEach(t => { c.tiles[t.k].used = false; });
+        c.typed = [];
+        c.given++;
+        const ch = c.w.en[c.given - 1], k = c.tiles.findIndex(t => !t.used && t.ch === ch);
+        if (k >= 0) c.tiles[k].used = true;
+      }
+    } else if (c.type !== 'pic') speak(c.w.en, true);
+    if (!c.hinted && !c.wrong) { G.missed.add(c.w.en); if (c.first) record(c.w.en, false); c.wrong = true; G.mistakes++; updateBars(); }
+    c.hinted = true;
+    renderCard();
+  }
+
+  function tapTile(k) {
+    const c = G.cur;
+    if (c.done || c.tiles[k].used) return;
+    const slotIdx = c.given + c.typed.length;
+    if (slotIdx >= c.w.en.length) return;
+    c.tiles[k].used = true;
+    c.typed.push({ ch: c.tiles[k].ch, k });
+    sfx.tap();
+    renderCard();
+    if (c.given + c.typed.length === c.w.en.length) {
+      const word = c.w.en.slice(0, c.given) + c.typed.map(t => t.ch).join('');
+      if (word === c.w.en) { c.state = 'ok'; renderCard(); win(); }
+      else {
+        c.state = 'bad'; renderCard(); miss();
+        setTimeout(() => { c.typed.forEach(t => { c.tiles[t.k].used = false; }); c.typed = []; c.state = ''; if (!c.hinted) { c.hinted = true; } renderCard(); speak(c.w.en, true); }, 900);
+      }
+    }
+  }
+  function backTile() { const c = G.cur; if (c.done || !c.typed.length) return; const t = c.typed.pop(); c.tiles[t.k].used = false; renderCard(); }
+  function clearTiles() { const c = G.cur; if (c.done) return; c.typed.forEach(t => { c.tiles[t.k].used = false; }); c.typed = []; renderCard(); }
+
+  function choose(o) {
+    const c = G.cur;
+    if (c.done || (c.bad && c.bad.includes(o))) return;
+    const right = c.type === 'hear' ? c.w.en : c.right;
+    if (o === right) return win();
+    c.bad = [...(c.bad || []), o];
+    miss();
+    renderCard();
+    if (c.type === 'hear') setTimeout(() => speak(c.w.en, true), 500);
+  }
+
+  function win() {
+    const c = G.cur;
+    c.done = true;
+    if (c.type !== 'spell') renderCard();
+    setTimeout(() => speak(c.w.en), c.type === 'spell' ? 200 : 0);
+    if (c.first && !c.wrong) record(c.w.en, true);
+    const q = G.queue.shift();
+    const gain = c.wrong ? 3 : isWeak(c.w.en) ? 15 : 10;
+    G.xp += gain;
+    if (partner !== null) {
+      const p = $('partner');
+      p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop');
+      $('pfx').insertAdjacentHTML('beforeend', `<span class="xpf">+${gain} EXP</span>`);
+      setTimeout(() => { $('pfx').innerHTML = ''; }, 1000);
+    }
+    const key = c.w.en + c.type;
+    if (c.wrong && !G.again.has(key)) { G.again.add(key); G.queue.push(makeQ(c.w, c.type)); }   // 答錯的字，最後再考一次
+    if (c.first) {
+      G.done++;
+      $('fx').insertAdjacentHTML('beforeend', '<span class="zap">⚡</span><span class="dmg">-1</span>');
+      setTimeout(() => { sfx.hit(); $('monster').innerHTML = monsterSvg(MONSTERS[G.mi], G.size, 'ouch', 1, G.mopts); $('monster').classList.add('hit'); }, 300);
+      setTimeout(() => { $('fx').innerHTML = ''; $('monster').classList.remove('hit'); $('monster').innerHTML = monsterSvg(MONSTERS[G.mi], G.size, 'happy', 1, G.mopts); }, 950);
+      $('mSay').textContent = pick(OUCH);
+    } else { sfx.tap(); $('mSay').textContent = '記住了嗎？'; }
+    setTimeout(updateBars, 350);
+    setTimeout(nextQ, c.wrong ? 2000 : 1400);
+  }
+
+  function finish() {
+    sfx.win();
+    const m = MONSTERS[G.mi];
+    $('rTitle').textContent = G.starter ? `🎉 收服了${m.name}！牠是你的第一個夥伴！` : `🎉 打倒了野生的${m.name}！`;
+    const stars = G.mistakes === 0 ? 3 : G.mistakes <= 2 ? 2 : 1;
+    G.xp += stars === 3 ? 30 : stars === 2 ? 15 : 0;
+    const res = grantRound(G.mi, G.starter, G.xp);
+    $('rEgg').textContent = res.eggMsg;
+    showXpResult(res, G.xp);
+    $('rStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('rMsg').textContent = stars === 3 ? '全部答對，耳朵超靈！' : stars === 2 ? '很棒！只錯一點點！' : '完成了！答錯的字會多出現，下次再挑戰～';
+    const list = [...G.missed];
+    $('rMissed').innerHTML = list.length ? `<p class="text-sm text-slate-400 font-bold mb-1">要多練習的字（點一下聽發音）：</p><div class="flex flex-wrap justify-center gap-2">${list.map(en =>
+      `<button class="bg-white border-2 border-rose-200 rounded-xl px-3 py-1 font-bold" data-say="${en}">${W[en].pic} ${en} <span class="text-slate-400 text-sm">${W[en].zh}</span></button>`).join('')}</div>` : '';
+    show('result');
+    confetti();
+    if (res.events.length) setTimeout(() => playEvents(res.events), 1400);
+  }
+
+  // ── events ──
+  $('unitChips').onclick = (e) => {
+    const b = e.target.closest('[data-u]'); if (!b) return;
+    const u = +b.dataset.u;
+    units = units.includes(u) ? units.filter(x => x !== u) : [...units, u].sort();
+    if (!units.length) units = [u];
+    save('kev-phonics-units', units); renderHome();
+  };
+  $('modeChips').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; save('kev-phonics-mode', mode); renderHome(); };
+  $('startBtn').onclick = () => begin({ mode, label: `${MODES[mode]}`, words: () => shuffle(weighted(WORDS.filter(w => units.includes(w.unit)), ROUND)) });
+  $('weakBtn').onclick = () => {
+    const weak = WORDS.filter(w => isWeak(w.en));
+    if (weak.length) begin({ mode, label: '🔥 錯過的字', words: () => shuffle(weighted(WORDS.filter(w => isWeak(w.en)), ROUND)) });
+  };
+  $('againBtn').onclick = () => begin(lastStart);
+  $('menuBtn').onclick = () => { renderHome(); show('home'); };
+  $('quitBtn').onclick = () => { speechSynthesis.cancel(); renderHome(); show('home'); };
+  $('hintBtn').onclick = hint;
+  document.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-say]'); if (s) { speak(s.dataset.say); return; }
+    const sl = e.target.closest('[data-slow]'); if (sl) { speak(sl.dataset.slow, true); return; }
+    if (!G || !G.cur || !$('battle').classList.contains('on')) return;
+    const t = e.target.closest('[data-t]'); if (t) return tapTile(+t.dataset.t);
+    if (e.target.closest('[data-back]')) return backTile();
+    if (e.target.closest('[data-clear]')) return clearTiles();
+    const o = e.target.closest('[data-o]'); if (o) return choose(o.dataset.o);
+  });
+  // 電腦鍵盤也可以拼字
+  document.addEventListener('keydown', (e) => {
+    if (!G || !G.cur || G.cur.type !== 'spell' || !$('battle').classList.contains('on')) return;
+    if (e.key === 'Backspace') return backTile();
+    const k = G.cur.tiles.findIndex(t => !t.used && t.ch === e.key.toLowerCase());
+    if (k >= 0) tapTile(k);
+  });
+  wireWorld(renderHome);
+  renderHome();
+</script>
+</body>
+</html>
