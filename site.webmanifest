@@ -1,17 +1,17 @@
 {
-  "name": "英文單字練習 - 國小二年級",
-  "short_name": "英文單字練習",
-  "description": "給國小二年級小朋友使用的英文單字練習工具",
+  "name": "學習主頁",
+  "short_name": "學習主頁",
+  "description": "英文單字、乘法、成語和怪獸夥伴的學習小天地",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#a78bfa",
-  "theme_color": "#818cf8",
+  "background_color": "#CFBCF5",
+  "theme_color": "#A78BFA",
   "icons": [
-    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192" },
-    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512" },
-    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+    { "src": "icon-192.png?v=2", "type": "image/png", "sizes": "192x192" },
+    { "src": "icon-512.png?v=2", "type": "image/png", "sizes": "512x512" },
+    { "src": "icon-maskable-512.png?v=2", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
   ]
 }
