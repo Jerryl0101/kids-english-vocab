@@ -14,13 +14,13 @@
   const setMeta = (m) => rawSet.call(ls, META, JSON.stringify(m));
   const code = () => ls.getItem(CODE);
 
-  // 記錄每個進度 key 的修改時間，並在停手 3 秒後上傳
-  let applying = false, timer = null;
+  // 記錄每個進度 key 的修改時間；玩的時候最多每分鐘上傳一次，離開頁面或切到別的 App 時立刻上傳
+  let applying = false, timer = null, lastPush = 0;
   Storage.prototype.setItem = function (k, v) {
     rawSet.call(this, k, v);
     if (this === ls && !applying && synced(String(k))) {
       const m = getMeta(); m[k] = Date.now(); setMeta(m);
-      if (code()) { clearTimeout(timer); timer = setTimeout(() => sync(false), 3000); }
+      if (code() && !timer) timer = setTimeout(() => { timer = null; sync(false); }, Math.max(5000, 60000 - (Date.now() - lastPush)));
     }
   };
 
@@ -33,7 +33,7 @@
   let busy = false, status = '';
   async function sync(reloadOnChange, keepalive = false) {
     if (!code() || busy) return;
-    busy = true;
+    busy = true; lastPush = Date.now();
     try {
       const res = await fetch(API, { method: 'POST', keepalive, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code(), data: snapshot() }) });
       if (!res.ok) throw new Error(res.status);
