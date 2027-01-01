@@ -165,6 +165,54 @@
       }
     },
     {
+      id: "cornerstone-3-1",
+      book: "Cornerstone WB",
+      exam: true,
+      title: "3-1 A Special Time",
+      vocab: [
+          { en: "special", zh: "特別的" }, { en: "day", zh: "日,天" }, { en: "laugh", zh: "笑" }, { en: "family", zh: "家庭" },
+          { en: "beach", zh: "海灘" }, { en: "baseball", zh: "棒球" }, { en: "tree", zh: "樹" }
+      ],
+      phonics: {
+        label: "自然發音：Long i（長母音 i，i-e）",
+        words: [
+          { en: "nine", zh: "九" }, { en: "bike", zh: "腳踏車" }, { en: "slide", zh: "溜滑梯" }, { en: "kite", zh: "風箏" },
+          { en: "men", zh: "男人(man 複數)" }, { en: "kit", zh: "小貓" }, { en: "dinner", zh: "晚餐" }, { en: "dime", zh: "十分硬幣" },
+          { en: "pin", zh: "別針" }, { en: "pine", zh: "松樹" }, { en: "ripe", zh: "成熟的" }, { en: "rip", zh: "撕裂" },
+          { en: "time", zh: "時間" }
+        ]
+      },
+      grammar: {
+        title: "Nouns（名詞）",
+        zh: "必會",
+        points: [
+          {
+            rule: "a / an + 一個（單數名詞）",
+            examples: [
+              { en: "It's a tree.", zh: "它是一棵樹。" },
+              { en: "I have an apple.", zh: "我有一顆蘋果。" }
+            ],
+            note: "母音（a, e, i, o, u）開頭的字，前面用 an"
+          },
+          {
+            rule: "兩個或更多（複數名詞）→ 字尾加 -s",
+            examples: [
+              { en: "They are trees.", zh: "它們是樹。" },
+              { en: "We have five apples.", zh: "我們有五顆蘋果。" }
+            ]
+          },
+          {
+            rule: "字尾是 ch, x, s, sh → 加 -es",
+            examples: [{ en: "beach → beaches", zh: "海灘" }]
+          },
+          {
+            rule: "字尾是 y → 去 y 加 -ies",
+            examples: [{ en: "family → families", zh: "家庭" }]
+          }
+        ]
+      }
+    },
+    {
       id: "starship2-unit1",
       book: "English Starship 2",
       title: "Unit 1 Feelings（感覺）",
@@ -338,7 +386,7 @@
 
   function speak(text, onEnd) {
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
+    const utter = new SpeechSynthesisUtterance(text.replace(/\s*→\s*/g, ", "));
     utter.lang = "en-US";
     utter.rate = 0.92;
     utter.pitch = 1.05;

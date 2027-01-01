@@ -59,7 +59,7 @@
 ### 文法內容（`grammar.html`）
 
 收錄老師講義裡的文法重點整理，下拉選單依教材分組：
-- **Cornerstone WB**：1-1 Dan and Gramps（Can + Verb）、1-2 Children Can Learn（現在簡單式）、1-3 We Live in a Home（Be 動詞）
+- **Cornerstone WB**：1-1 Dan and Gramps（Can + Verb）、1-2 Children Can Learn（現在簡單式）、1-3 We Live in a Home（Be 動詞）、3-1 A Special Time（名詞 a/an 與複數）
 - **English Starship 2**：Unit 1 Feelings（be 動詞＋形容詞、感受問句）、Unit 2 My Things（have/has）
 
 每個單元顯示該課的必背單字、自然發音（如有）、文法規則＋例句（中英對照），例句可以點擊朗讀。部分單元還有 CLIL 科學單字、Daily English 常用對話。
